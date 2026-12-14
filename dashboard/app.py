@@ -135,6 +135,11 @@ def inject_global_css(t: dict[str, str], is_dark: bool) -> None:
             border: 1px solid {t["border"]};
             border-radius: 12px;
         }}
+        div[data-baseweb="select"] > div {{
+            background-color: {t["input_bg"]} !important;
+            border-color: {t["border"]} !important;
+            color: {t["text"]} !important;
+        }}
         /* Animations */
         @keyframes pulseBeacon {{
             0%, 100% {{ box-shadow: 0 0 0 0 rgba(16, 229, 157, 0.75); transform: scale(1); }}
@@ -555,15 +560,15 @@ def render_viral_spotlight_cards(top_viral_3: pd.DataFrame, t: dict[str, str]) -
         .grid {{
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 14px;
+          gap: 12px;
           padding: 4px 2px 10px;
         }}
-        @media (max-width: 760px) {{ .grid {{ grid-template-columns: 1fr; }} }}
+        @media (max-width: 540px) {{ .grid {{ grid-template-columns: 1fr; }} }}
         .card {{
           background: {t["card_bg"]};
           border: 1px solid {t["gold"]};
           border-radius: 14px;
-          padding: 15px 16px;
+          padding: 13px 14px;
           opacity: 0;
           transform: translateY(12px);
           animation: cardIn 0.5s ease-out forwards;
@@ -609,7 +614,7 @@ def render_viral_spotlight_cards(top_viral_3: pd.DataFrame, t: dict[str, str]) -
     </body>
     </html>
     """
-    components.html(html_block, height=185)
+    components.html(html_block, height=205)
 
 
 def main() -> None:
