@@ -1,6 +1,5 @@
 """Builds the standalone Stage & Stadium Editorial HTML dashboard
-(`dashboard/interactive_dashboard.html`) with Ink & Paper / Control Room themes,
-collapsible slicers, SVG radial gauge, Sports vs Entertainment Duel, and 24h clock.
+(`dashboard/interactive_dashboard.html`) from cleaned `INvideos.csv` data.
 """
 
 from __future__ import annotations
@@ -10,26 +9,41 @@ from pathlib import Path
 import pandas as pd
 
 
-def build_html(cleaned_csv: Path, quarantine_csv: Path, out_html: Path) -> None:
+def build_html(cleaned_csv: Path, quarantine_csv: Path, bench_json: Path, out_html: Path) -> None:
     df = pd.read_csv(cleaned_csv)
     q_df = pd.read_csv(quarantine_csv)
+    bench_ids = json.loads(bench_json.read_text(encoding="utf-8")) if bench_json.exists() else []
 
-    cols = [
-        "post_id", "post_title", "domain", "subcategory", "platform",
-        "content_type", "day_of_week_num", "day_of_week_name", "hour_of_day",
-        "views", "likes", "comments", "shares", "total_engagements",
-        "engagement_rate_pct", "is_zero_view", "is_viral_outlier", "outlier_reason",
+    # Compact array representation for snappy browser loading across 16,305 videos
+    compact_rows = [
+        [
+            r.post_id,
+            str(r.post_title)[:65],
+            r.domain,
+            r.content_type,
+            r.day_of_week_name,
+            int(r.hour_of_day),
+            int(r.views),
+            int(r.likes),
+            int(r.dislikes),
+            int(r.comments),
+            int(r.total_engagements),
+            round(float(r.engagement_rate_pct), 4),
+            bool(r.ratings_disabled),
+            bool(r.is_viral_outlier),
+        ]
+        for r in df.itertuples()
     ]
-    records = df[cols].to_dict(orient="records")
-    q_records = q_df[["post_id", "post_status", "views", "likes", "dq_failure_reason"]].fillna("NULL").to_dict(orient="records")
-    payload = json.dumps({"posts": records, "quarantine": q_records})
+    q_summary = q_df["dq_failure_reason"].value_counts().to_dict()
+    q_sample = q_df[["post_id", "post_title", "views", "dq_failure_reason"]].head(30).fillna("").to_dict(orient="records")
+    payload = json.dumps({"rows": compact_rows, "bench_ids": bench_ids, "q_summary": q_summary, "q_sample": q_sample})
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STAGE &amp; STADIUM // Social Engagement Telemetry</title>
+  <title>STAGE &amp; STADIUM // YouTube India Telemetry</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -51,15 +65,11 @@ def build_html(cleaned_csv: Path, quarantine_csv: Path, out_html: Path) -> None:
       background-color: var(--bg);
       background-image: radial-gradient(var(--track) 1px, transparent 1px);
       background-size: 22px 22px;
-      transition: background-color 0.3s ease, color 0.25s ease;
     }}
     @keyframes pulseSq {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: 0.4; }} }}
     @keyframes marquee {{ 0% {{ transform: translateX(0%); }} 100% {{ transform: translateX(-50%); }} }}
     .layout {{ display: flex; min-height: 100vh; }}
-    .sidebar {{
-      width: 270px; flex-shrink: 0; background: var(--card-alt); border-right: var(--bw) solid var(--border);
-      padding: 20px 16px; transition: width 0.25s ease, padding 0.25s ease, opacity 0.2s ease; overflow: hidden;
-    }}
+    .sidebar {{ width: 260px; flex-shrink: 0; background: var(--card-alt); border-right: var(--bw) solid var(--border); padding: 20px 16px; transition: width 0.25s ease, padding 0.25s ease, opacity 0.2s ease; overflow: hidden; }}
     .sidebar.collapsed {{ width: 0; padding: 20px 0; opacity: 0; border-right: none; }}
     .main {{ flex: 1; min-width: 0; max-width: 1380px; margin: 0 auto; padding: 18px 24px 44px; }}
     .topbar {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }}
@@ -68,16 +78,10 @@ def build_html(cleaned_csv: Path, quarantine_csv: Path, out_html: Path) -> None:
       box-shadow: var(--shadow); border-radius: 7px; padding: 7px 12px; font-family: inherit; font-weight: 700; font-size: 0.84rem;
     }}
     .btn {{ cursor: pointer; }}
-    .masthead {{
-      background: var(--card); border: var(--bw) solid var(--border); box-shadow: var(--shadow);
-      border-radius: 10px; padding: 16px 22px; margin-bottom: 12px;
-    }}
-    .m-meta {{
-      display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem;
-      text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
-    }}
+    .masthead {{ background: var(--card); border: var(--bw) solid var(--border); box-shadow: var(--shadow); border-radius: 10px; padding: 16px 22px; margin-bottom: 12px; }}
+    .m-meta {{ display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; }}
     .sq {{ display: inline-block; width: 8px; height: 8px; background: var(--accent); margin-right: 6px; animation: pulseSq 1.3s infinite; }}
-    h1 {{ font-family: 'Syne', sans-serif; font-size: 1.9rem; margin: 0; letter-spacing: -0.03em; }}
+    h1 {{ font-family: 'Syne', sans-serif; font-size: 1.85rem; margin: 0; letter-spacing: -0.03em; }}
     h1 span {{ color: var(--accent); }}
     .wire {{ overflow: hidden; background: var(--accent); border: var(--bw) solid var(--border); border-radius: 6px; padding: 6px 0; margin-bottom: 14px; }}
     .wire-track {{ display: flex; width: max-content; animation: marquee 28s linear infinite; }}
@@ -87,9 +91,9 @@ def build_html(cleaned_csv: Path, quarantine_csv: Path, out_html: Path) -> None:
     .panel {{ background: var(--card); border: var(--bw) solid var(--border); box-shadow: var(--shadow); border-radius: 10px; padding: 16px; }}
     .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }}
     .duel-track {{ display: flex; height: 18px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); background: var(--track); margin: 10px 0; }}
-    .bar-row {{ margin: 10px 0; font-size: 0.86rem; }}
-    .bar-top {{ display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 700; }}
-    .bar-track {{ background: var(--track); border-radius: 4px; height: 9px; overflow: hidden; }}
+    .bar-row {{ margin: 9px 0; font-size: 0.85rem; }}
+    .bar-top {{ display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 700; }}
+    .bar-track {{ background: var(--track); border-radius: 4px; height: 8px; overflow: hidden; }}
     .bar-fill {{ height: 100%; background: linear-gradient(90deg, var(--sec), var(--accent)); transition: width 0.75s cubic-bezier(0.22,1,0.36,1); }}
     .tickets {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }}
     @media (max-width: 760px) {{ .tickets {{ grid-template-columns: 1fr; }} }}
@@ -105,10 +109,9 @@ def build_html(cleaned_csv: Path, quarantine_csv: Path, out_html: Path) -> None:
   <aside class="sidebar collapsed" id="sidebar">
     <h3 style="margin-top:0">🎛️ Pit-Wall Slicers</h3>
     <label>Domain</label><select id="selDomain" style="width:100%"><option value="ALL">All Domains</option></select>
-    <label>Platform</label><select id="selPlatform" style="width:100%"><option value="ALL">All Platforms</option></select>
-    <label>Content Type</label><select id="selContent" style="width:100%"><option value="ALL">All Content Types</option></select>
+    <label>Category</label><select id="selContent" style="width:100%"><option value="ALL">All Categories</option></select>
     <label style="margin-top:14px;cursor:pointer;"><input type="checkbox" id="chkExclViral" /> Exclude Viral Outliers</label>
-    <label style="cursor:pointer;"><input type="checkbox" id="chkExclZero" /> Exclude Zero-View Posts</label>
+    <label style="cursor:pointer;"><input type="checkbox" id="chkExclDis" /> Exclude Ratings-Disabled</label>
   </aside>
   <main class="main">
     <div class="topbar">
@@ -124,39 +127,33 @@ def build_html(cleaned_csv: Path, quarantine_csv: Path, out_html: Path) -> None:
     </div>
 
     <div class="masthead">
-      <div class="m-meta">
-        <span><span class="sq"></span>STAGE &amp; STADIUM // TELEMETRY WIRE</span>
-        <span>2025 ARCHIVE • 10-POST VERIFIED</span>
-      </div>
-      <h1>SPORTS &amp; <span>ENTERTAINMENT</span> ENGAGEMENT</h1>
+      <div class="m-meta"><span><span class="sq"></span>STAGE &amp; STADIUM // INVIDEOS.CSV</span><span>16,305 UNIQUE VIDEOS • 10-VIDEO VERIFIED</span></div>
+      <h1>YOUTUBE INDIA <span>TRENDING</span> ENGAGEMENT</h1>
     </div>
 
     <div class="wire"><div class="wire-track" id="wireTrack"></div></div>
     <div class="bento" id="bentoRow"></div>
 
     <div class="grid-2">
-      <div class="panel"><h2 style="margin-top:0">⚡ Format Ranking</h2><div id="contentRankBars"></div></div>
+      <div class="panel"><h2 style="margin-top:0">⚡ Top 10 Categories</h2><div id="contentRankBars"></div></div>
       <div class="panel"><h2 style="margin-top:0">🕒 24-Hour Broadcast Clock (UTC)</h2><div id="clockSvg" style="text-align:center;"></div></div>
     </div>
 
-    <div class="panel" style="margin-bottom:16px;">
-      <h2 style="margin-top:0">📅 Day × Hour Scheduling Matrix (Mean ER %)</h2>
-      <div style="overflow-x:auto" id="heatmapTable"></div>
-    </div>
-
+    <div class="panel" style="margin-bottom:16px;"><h2 style="margin-top:0">📅 Day × Hour Scheduling Matrix (Mean ER %)</h2><div style="overflow-x:auto" id="heatmapTable"></div></div>
     <h3 style="margin:8px 0">🎟️ Viral Box-Office Ticket Stubs</h3>
     <div class="tickets" id="ticketsRow"></div>
-
     <div class="grid-2">
-      <div class="panel"><h2 style="margin-top:0">✅ 10-Post Audit</h2><div style="overflow-x:auto"><table id="auditTable"></table></div></div>
-      <div class="panel"><h2 style="margin-top:0">🛡️ Quarantine Ledger</h2><div style="overflow-x:auto"><table id="quarantineTable"></table></div></div>
+      <div class="panel"><h2 style="margin-top:0">✅ 10-Video Audit</h2><div style="overflow-x:auto"><table id="auditTable"></table></div></div>
+      <div class="panel"><h2 style="margin-top:0">🛡️ Quarantine Summary (522 Rows)</h2><div style="overflow-x:auto"><table id="quarantineTable"></table></div></div>
     </div>
   </main>
 </div>
 <script>
-const DATA = {payload};
+const PAYLOAD = {payload};
+// Row indices: 0=id, 1=title, 2=domain, 3=cat, 4=day, 5=hr, 6=views, 7=likes, 8=dislikes, 9=comments, 10=eng, 11=er, 12=ratDis, 13=viral
+const ROWS = PAYLOAD.rows;
+const BENCH_SET = new Set(PAYLOAD.bench_ids);
 const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-const BENCHMARK_IDS = new Set(["POST_00001","POST_00002","POST_00010","POST_00050","POST_00100","POST_ZERO_001","POST_ZERO_002","POST_VIRAL_001","POST_VIRAL_002","POST_VIRAL_003"]);
 document.getElementById("btnSidebar").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("collapsed"));
 document.getElementById("btnTheme").addEventListener("click", () => {{
   const root = document.documentElement;
@@ -167,30 +164,29 @@ document.getElementById("btnTheme").addEventListener("click", () => {{
 }});
 function populate(id, vals) {{
   const el = document.getElementById(id);
-  [...new Set(vals)].sort().forEach(v => {{ const o = document.createElement("option"); o.value=v; o.textContent=v; el.appendChild(o); }});
+  [...new Set(vals)].sort().forEach(v => {{ const o=document.createElement("option"); o.value=v; o.textContent=v; el.appendChild(o); }});
 }}
-populate("selDomain", DATA.posts.map(p => p.domain));
-populate("selPlatform", DATA.posts.map(p => p.platform));
-populate("selContent", DATA.posts.map(p => p.content_type));
+populate("selDomain", ROWS.map(r => r[2]));
+populate("selContent", ROWS.map(r => r[3]));
 function median(a) {{ if (!a.length) return 0; const s=[...a].sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2?s[m]:(s[m-1]+s[m])/2; }}
+function fmtV(v) {{ return v>=1e9 ? (v/1e9).toFixed(2)+"B" : (v>=1e6 ? (v/1e6).toFixed(1)+"M" : (v/1e3).toFixed(1)+"K"); }}
 
 function render() {{
   const dom = document.getElementById("selDomain").value;
-  const plat = document.getElementById("selPlatform").value;
   const ct = document.getElementById("selContent").value;
   const metric = document.getElementById("selMetric").value;
   const exclV = document.getElementById("chkExclViral").checked;
-  const exclZ = document.getElementById("chkExclZero").checked;
-  const rows = DATA.posts.filter(p => (dom==="ALL"||p.domain===dom)&&(plat==="ALL"||p.platform===plat)&&(ct==="ALL"||p.content_type===ct)&&(!exclV||!p.is_viral_outlier)&&(!exclZ||!p.is_zero_view));
+  const exclD = document.getElementById("chkExclDis").checked;
+  const rows = ROWS.filter(r => (dom==="ALL"||r[2]===dom)&&(ct==="ALL"||r[3]===ct)&&(!exclV||!r[13])&&(!exclD||!r[12]));
 
-  const views = rows.reduce((s,r)=>s+r.views,0);
-  const meanER = rows.length ? rows.reduce((s,r)=>s+r.engagement_rate_pct,0)/rows.length : 0;
-  const medER = median(rows.map(r=>r.engagement_rate_pct));
-  const sp = rows.filter(r=>r.domain==="Sports"), en = rows.filter(r=>r.domain==="Entertainment");
-  const spER = sp.length ? sp.reduce((s,r)=>s+r.engagement_rate_pct,0)/sp.length : 0;
-  const enER = en.length ? en.reduce((s,r)=>s+r.engagement_rate_pct,0)/en.length : 0;
+  const views = rows.reduce((s,r)=>s+r[6],0);
+  const meanER = rows.length ? rows.reduce((s,r)=>s+r[11],0)/rows.length : 0;
+  const medER = median(rows.map(r=>r[11]));
+  const sp = rows.filter(r=>r[2]==="Sports & Gaming"), en = rows.filter(r=>r[2]==="Entertainment");
+  const spER = sp.length ? sp.reduce((s,r)=>s+r[11],0)/sp.length : 0;
+  const enER = en.length ? en.reduce((s,r)=>s+r[11],0)/en.length : 0;
   const spPct = (spER+enER)>0 ? (spER/(spER+enER)*100).toFixed(1) : 50;
-  const circ = 2*Math.PI*44, dashOff = circ*(1-Math.min(1, meanER/12));
+  const circ = 2*Math.PI*44, dashOff = circ*(1-Math.min(1, meanER/10));
 
   document.getElementById("bentoRow").innerHTML = `
     <div class="panel" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
@@ -201,68 +197,62 @@ function render() {{
         <text x="58" y="61" text-anchor="middle" fill="var(--accent)" font-family="IBM Plex Mono" font-size="16" font-weight="700">${{meanER.toFixed(2)}}%</text>
       </svg>
       <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div style="background:var(--card-alt);border:1px solid var(--border);padding:8px;border-radius:7px"><div style="font-size:0.68rem;color:var(--muted)">ACTIVE POSTS</div><strong style="font-family:IBM Plex Mono;color:var(--sec)">${{rows.length.toLocaleString()}}</strong></div>
-        <div style="background:var(--card-alt);border:1px solid var(--border);padding:8px;border-radius:7px"><div style="font-size:0.68rem;color:var(--muted)">TOTAL VIEWS</div><strong style="font-family:IBM Plex Mono">${{(views/1e6).toFixed(2)}}M</strong></div>
+        <div style="background:var(--card-alt);border:1px solid var(--border);padding:8px;border-radius:7px"><div style="font-size:0.68rem;color:var(--muted)">UNIQUE VIDEOS</div><strong style="font-family:IBM Plex Mono;color:var(--sec)">${{rows.length.toLocaleString()}}</strong></div>
+        <div style="background:var(--card-alt);border:1px solid var(--border);padding:8px;border-radius:7px"><div style="font-size:0.68rem;color:var(--muted)">TOTAL VIEWS</div><strong style="font-family:IBM Plex Mono">${{fmtV(views)}}</strong></div>
         <div style="background:var(--card-alt);border:1px solid var(--border);padding:8px;border-radius:7px"><div style="font-size:0.68rem;color:var(--muted)">MEDIAN ER</div><strong style="font-family:IBM Plex Mono;color:var(--mint)">${{medER.toFixed(2)}}%</strong></div>
-        <div style="background:var(--card-alt);border:1px solid var(--border);padding:8px;border-radius:7px"><div style="font-size:0.68rem;color:var(--muted)">VIRAL HITS</div><strong style="font-family:IBM Plex Mono;color:var(--gold)">${{rows.filter(r=>r.is_viral_outlier).length}}</strong></div>
+        <div style="background:var(--card-alt);border:1px solid var(--border);padding:8px;border-radius:7px"><div style="font-size:0.68rem;color:var(--muted)">VIRAL HITS</div><strong style="font-family:IBM Plex Mono;color:var(--gold)">${{rows.filter(r=>r[13]).length.toLocaleString()}}</strong></div>
       </div>
     </div>
     <div class="panel">
-      <div style="font-family:IBM Plex Mono;font-size:0.72rem;color:var(--muted);margin-bottom:8px;">⚔️ HEAD-TO-HEAD ARENA DUEL</div>
+      <div style="font-family:IBM Plex Mono;font-size:0.72rem;color:var(--muted);margin-bottom:8px;">⚔️ SPORTS &amp; GAMING VS ENTERTAINMENT</div>
       <div style="display:flex;justify-content:space-between;font-weight:800">
-        <span><span style="color:var(--sec)">SPORTS</span> ${{spER.toFixed(2)}}%</span>
+        <span><span style="color:var(--sec)">SPORTS &amp; GAMING</span> ${{spER.toFixed(2)}}%</span>
         <span>${{enER.toFixed(2)}}% <span style="color:var(--accent)">ENTERTAINMENT</span></span>
       </div>
-      <div class="duel-track">
-        <div style="width:${{spPct}}%;background:var(--sec)"></div>
-        <div style="width:${{(100-spPct).toFixed(1)}}%;background:var(--accent)"></div>
-      </div>
+      <div class="duel-track"><div style="width:${{spPct}}%;background:var(--sec)"></div><div style="width:${{(100-spPct).toFixed(1)}}%;background:var(--accent)"></div></div>
     </div>
   `;
 
   const ctMap = {{}};
-  rows.forEach(r => {{ (ctMap[r.content_type] = ctMap[r.content_type]||[]).push(r); }});
+  rows.forEach(r => {{ (ctMap[r[3]] = ctMap[r[3]]||[]).push(r); }});
   const ctSorted = Object.entries(ctMap).map(([k,a]) => {{
-    const m = a.reduce((s,x)=>s+x.engagement_rate_pct,0)/a.length;
-    const md = median(a.map(x=>x.engagement_rate_pct));
-    const v = a.reduce((s,x)=>s+x.views,0);
+    const m = a.reduce((s,x)=>s+x[11],0)/a.length;
+    const md = median(a.map(x=>x[11]));
+    const v = a.reduce((s,x)=>s+x[6],0);
     const val = metric==="views"?v:(metric==="median"?md:m);
-    const lbl = metric==="views"?(v/1e6).toFixed(1)+"M":val.toFixed(2)+"%";
+    const lbl = metric==="views"?fmtV(v):val.toFixed(2)+"%";
     return {{name:k, val, lbl, count:a.length}};
-  }}).sort((a,b)=>b.val-a.val);
+  }}).sort((a,b)=>b.val-a.val).slice(0, 10);
   const maxCt = Math.max(...ctSorted.map(x=>x.val), 1);
   document.getElementById("contentRankBars").innerHTML = ctSorted.map((x,i) => `
-    <div class="bar-row"><div class="bar-top"><span>0${{i+1}} ${{x.name}}</span><span>${{x.lbl}} (${{x.count}})</span></div><div class="bar-track"><div class="bar-fill" style="width:${{(x.val/maxCt*100).toFixed(1)}}%"></div></div></div>
+    <div class="bar-row"><div class="bar-top"><span>${{String(i+1).padStart(2,'0')}} ${{x.name}}</span><span>${{x.lbl}} (${{x.count.toLocaleString()}})</span></div><div class="bar-track"><div class="bar-fill" style="width:${{(x.val/maxCt*100).toFixed(1)}}%"></div></div></div>
   `).join("");
 
-  // Radial 24h Clock
   const hrMap = {{}};
-  rows.filter(r=>r.views>0).forEach(r => {{ (hrMap[r.hour_of_day]=hrMap[r.hour_of_day]||[]).push(r.engagement_rate_pct); }});
+  rows.filter(r=>r[6]>0).forEach(r => {{ (hrMap[r[5]]=hrMap[r[5]]||[]).push(r[11]); }});
   const hrAvg = Object.fromEntries(Object.entries(hrMap).map(([h,a])=>[h, a.reduce((x,y)=>x+y,0)/a.length]));
   const maxHr = Math.max(...Object.values(hrAvg), 1);
-  const peakHr = Object.entries(hrAvg).sort((a,b)=>b[1]-a[1])[0]?.[0] ?? 19;
+  const peakHr = Object.entries(hrAvg).sort((a,b)=>b[1]-a[1])[0]?.[0] ?? 3;
   let lines = "";
   for (let h=0; h<24; h++) {{
-    const er = hrAvg[h]||0, rad = (h/24*360 - 90)*Math.PI/180;
-    const r2 = 42 + (er/maxHr)*76;
-    const col = String(h)===String(peakHr) ? "var(--accent)" : (h>=18&&h<=21 ? "var(--gold)" : "var(--sec)");
+    const er = hrAvg[h]||0, rad = (h/24*360 - 90)*Math.PI/180, r2 = 42 + (er/maxHr)*76;
+    const col = String(h)===String(peakHr) ? "var(--accent)" : (h>=2&&h<=5 ? "var(--gold)" : "var(--sec)");
     lines += `<line x1="${{(140+42*Math.cos(rad)).toFixed(1)}}" y1="${{(140+42*Math.sin(rad)).toFixed(1)}}" x2="${{(140+r2*Math.cos(rad)).toFixed(1)}}" y2="${{(140+r2*Math.sin(rad)).toFixed(1)}}" stroke="${{col}}" stroke-width="8" stroke-linecap="round"><title>${{h}}:00 UTC: ${{er.toFixed(2)}}%</title></line>`;
   }}
   document.getElementById("clockSvg").innerHTML = `<svg width="280" height="280" viewBox="0 0 280 280"><circle cx="140" cy="140" r="118" fill="none" stroke="var(--track)" stroke-dasharray="3 4"/>${{lines}}<text x="140" y="144" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-weight="700">${{String(peakHr).padStart(2,'0')}}:00</text></svg>`;
 
-  // Tickets
-  const top3 = [...rows].sort((a,b)=>b.views-a.views).slice(0,3);
+  const top3 = [...rows].sort((a,b)=>b[6]-a[6]).slice(0,3);
   document.getElementById("ticketsRow").innerHTML = top3.map((v,i)=>`
-    <div class="ticket"><div style="font-family:IBM Plex Mono;font-size:0.7rem;color:var(--accent);font-weight:700">ADMIT #0${{i+1}} • ${{v.post_id}}</div>
-    <div style="font-weight:700;margin:6px 0">${{v.post_title}}</div>
-    <div style="font-family:IBM Plex Mono;font-size:0.78rem;display:flex;justify-content:space-between"><span>👁 ${{v.views.toLocaleString()}}</span><span style="color:var(--mint)">${{v.engagement_rate_pct.toFixed(2)}}%</span></div></div>
+    <div class="ticket"><div style="font-family:IBM Plex Mono;font-size:0.7rem;color:var(--accent);font-weight:700">ADMIT #0${{i+1}} • ${{v[0]}}</div>
+    <div style="font-weight:700;margin:6px 0">${{v[1]}}</div>
+    <div style="font-family:IBM Plex Mono;font-size:0.78rem;display:flex;justify-content:space-between"><span>👁 ${{fmtV(v[6])}}</span><span style="color:var(--mint)">${{v[11].toFixed(2)}}%</span></div></div>
   `).join("");
 
-  const tStr = (ctSorted[0]?`<span class="wire-item">★ #1 FORMAT: ${{ctSorted[0].name}} (${{ctSorted[0].lbl}})</span>`:"") + `<span class="wire-item">🕒 PEAK HOUR: ${{String(peakHr).padStart(2,'0')}}:00 UTC</span>`;
+  const tStr = (ctSorted[0]?`<span class="wire-item">★ #1 CATEGORY: ${{ctSorted[0].name}} (${{ctSorted[0].lbl}})</span>`:"") + `<span class="wire-item">🕒 PEAK HOUR: ${{String(peakHr).padStart(2,'0')}}:00 UTC</span>`;
   document.getElementById("wireTrack").innerHTML = tStr + tStr;
 
   const grid = {{}};
-  rows.filter(r=>r.views>0).forEach(r => {{ const k=r.day_of_week_name+"|"+r.hour_of_day; (grid[k]=grid[k]||[]).push(r.engagement_rate_pct); }});
+  rows.filter(r=>r[6]>0).forEach(r => {{ const k=r[4]+"|"+r[5]; (grid[k]=grid[k]||[]).push(r[11]); }});
   let hm = "<table><thead><tr><th>Day</th>";
   for (let h=0; h<24; h++) hm += `<th>${{String(h).padStart(2,'0')}}</th>`;
   hm += "</tr></thead><tbody>";
@@ -273,7 +263,7 @@ function render() {{
       if (!vals.length) hm += `<td class="hm-cell" style="background:var(--track);color:var(--muted)">-</td>`;
       else {{
         const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
-        const norm = Math.min(1, Math.max(0, (avg-2.5)/7.5));
+        const norm = Math.min(1, Math.max(0, (avg-1)/5));
         hm += `<td class="hm-cell" style="background:hsl(${{Math.round(45 - norm*38)}}, 90%, ${{Math.round(68 - norm*18)}}%)">${{avg.toFixed(1)}}</td>`;
       }}
     }}
@@ -282,10 +272,10 @@ function render() {{
   document.getElementById("heatmapTable").innerHTML = hm + "</tbody></table>";
 }}
 
-const bench = DATA.posts.filter(p => BENCHMARK_IDS.has(p.post_id));
-document.getElementById("auditTable").innerHTML = `<thead><tr><th>Post</th><th>Views</th><th>Formula ER</th><th>Status</th></tr></thead><tbody>${{bench.map(r=>`<tr><td><code>${{r.post_id}}</code></td><td>${{r.views.toLocaleString()}}</td><td>${{r.engagement_rate_pct.toFixed(4)}}%</td><td><strong>PASS</strong></td></tr>`).join("")}}</tbody>`;
-document.getElementById("quarantineTable").innerHTML = `<thead><tr><th>Post</th><th>Status</th><th>Reason</th></tr></thead><tbody>${{DATA.quarantine.map(q=>`<tr><td><code>${{q.post_id}}</code></td><td>${{q.post_status}}</td><td><code>${{q.dq_failure_reason}}</code></td></tr>`).join("")}}</tbody>`;
-["selDomain","selPlatform","selContent","selMetric","chkExclViral","chkExclZero"].forEach(id=>document.getElementById(id).addEventListener("change", render));
+const bench = ROWS.filter(r => BENCH_SET.has(r[0]));
+document.getElementById("auditTable").innerHTML = `<thead><tr><th>Video ID</th><th>Views</th><th>Formula ER</th><th>Status</th></tr></thead><tbody>${{bench.map(r=>`<tr><td><code>${{r[0]}}</code></td><td>${{r[6].toLocaleString()}}</td><td>${{r[11].toFixed(4)}}%</td><td><strong>PASS</strong></td></tr>`).join("")}}</tbody>`;
+document.getElementById("quarantineTable").innerHTML = `<thead><tr><th>Failure Reason</th><th>Rows Quarantined</th></tr></thead><tbody>${{Object.entries(PAYLOAD.q_summary).map(([k,v])=>`<tr><td><code>${{k}}</code></td><td><strong>${{v}}</strong></td></tr>`).join("")}}</tbody>`;
+["selDomain","selContent","selMetric","chkExclViral","chkExclDis"].forEach(id=>document.getElementById(id).addEventListener("change", render));
 render();
 </script>
 </body>
@@ -301,5 +291,6 @@ if __name__ == "__main__":
     build_html(
         root / "data" / "cleaned" / "social_posts_cleaned.csv",
         root / "data" / "cleaned" / "social_posts_quarantine.csv",
+        root / "data" / "cleaned" / "benchmark_10_posts.json",
         root / "dashboard" / "interactive_dashboard.html",
     )

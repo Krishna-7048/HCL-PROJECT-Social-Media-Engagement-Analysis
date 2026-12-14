@@ -1,7 +1,8 @@
 stage,row_count,notes
-01_raw_input,2392,Total rows ingested from raw CSV
-02_deduplicated,2389,Removed 3 duplicate post_id rows
-03_active_posts_only,2386,Quarantined 3 deleted/private posts
-04_valid_timestamps,2385,Quarantined 1 unparseable timestamps
-05_valid_metrics,2383,Quarantined 1 negative/null and 1 corrupted zero-view rows
-06_final_analytical_ready,2383,"Active valid posts (2 valid zero-view, 42 viral outliers)"
+01_raw_input,37352,Total rows ingested from INvideos.csv
+02_valid_video_ids,36834,Quarantined 518 Excel #NAME?/#VALUE! corrupted IDs
+03_active_videos_only,36823,Quarantined 11 removed/deleted video snapshots
+04_deduplicated_videos,16304,"Collapsed 20,519 repeat trending-day snapshots into unique videos"
+05_valid_timestamps,16304,Quarantined 0 unparseable timestamps
+06_valid_metrics,16304,Quarantined 0 negative/null and 0 corrupted zero-view rows
+07_final_analytical_ready,16304,"Unique valid videos (0 zero-view, 2017 viral outliers, 407 ratings-disabled)"

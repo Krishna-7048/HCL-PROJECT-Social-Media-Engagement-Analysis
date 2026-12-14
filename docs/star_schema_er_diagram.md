@@ -1,6 +1,6 @@
-# Star Schema & ER Diagram
+# Star Schema & ER Diagram (`INvideos.csv`)
 
-The analytical warehouse follows a **Kimball Star Schema** centered on `FACT_POST_ENGAGEMENT` (grain: 1 row per active, data-quality-validated social media post), surrounded by 4 conformed dimensions and 1 pipeline audit table.
+The analytical warehouse follows a **Kimball Star Schema** centered on `FACT_POST_ENGAGEMENT` (grain: 1 row per unique, data-quality-validated YouTube video), surrounded by 4 conformed dimensions and 1 pipeline audit table.
 
 ```mermaid
 erDiagram
@@ -18,16 +18,17 @@ erDiagram
         NUMBER datetime_key FK
         VARCHAR2 post_title
         TIMESTAMP published_at_utc
-        NUMBER duration_sec
+        VARCHAR2 trending_date_iso
         NUMBER views
         NUMBER likes
+        NUMBER dislikes
         NUMBER comments
-        NUMBER shares
-        NUMBER saves
         NUMBER total_engagements
         NUMBER engagement_rate_pct
         NUMBER weighted_engagement_rate_pct
-        NUMBER virality_share_rate_pct
+        NUMBER like_ratio_pct
+        CHAR comments_disabled
+        CHAR ratings_disabled
         CHAR is_zero_view
         CHAR is_viral_outlier
         VARCHAR2 outlier_reason
@@ -70,15 +71,15 @@ erDiagram
         NUMBER dq_log_id PK
         VARCHAR2 stage
         NUMBER row_count
-        VARCHAR2 notes
+        NUMBER notes
         TIMESTAMP logged_at
     }
 ```
 
-## Table Inventory & Cardinality
-- `FACT_POST_ENGAGEMENT`: **2,383 rows** (active valid posts; `is_zero_view` = 2 rows, `is_viral_outlier` = 42 rows)
-- `DIM_CHANNEL`: **8 channels** across YouTube, YouTube Shorts, and Instagram Reels
-- `DIM_CATEGORY`: **7 domain/subcategory pairs** across Sports (Football, Basketball, Cricket, Esports, Athletics) and Entertainment (Film & TV, Music & Live, Comedy & Talk)
-- `DIM_CONTENT_TYPE`: **6 standardized content formats**
-- `DIM_DATETIME`: **Hour-grain calendar dimension** (`YYYYMMDDHH`) enabling fast Day × Hour heatmap slicing without runtime timestamp parsing
-- `AUDIT_DATA_QUALITY_LOG`: **6 pipeline stage checkpoints** reconciling raw (`2,392`) → quarantined (`9`) → analytical (`2,383`)
+## Table Inventory (`INvideos.csv` Run)
+- `FACT_POST_ENGAGEMENT`: **16,304 rows** (unique valid videos; `2,017` viral outliers, `407` ratings-disabled)
+- `DIM_CHANNEL`: Unique YouTube channels across India Trending
+- `DIM_CATEGORY`: **17 domain/category pairs** across `Entertainment`, `News & Education`, `Lifestyle & Creators`, and `Sports & Gaming`
+- `DIM_CONTENT_TYPE`: **17 standardized YouTube categories**
+- `DIM_DATETIME`: **Hour-grain calendar dimension** (`YYYYMMDDHH`)
+- `AUDIT_DATA_QUALITY_LOG`: **7 pipeline stage checkpoints** (`37,352` → `529` quarantined → `20,519` collapsed → `16,304` unique)

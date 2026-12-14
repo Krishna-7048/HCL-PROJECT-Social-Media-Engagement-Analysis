@@ -1,6 +1,6 @@
 -- ============================================================================
 -- 04_analytical_views.sql
--- Power BI Ready Oracle Views
+-- Power BI Ready Oracle Views (INvideos.csv)
 -- ============================================================================
 
 CREATE OR REPLACE VIEW VW_PBI_ENGAGEMENT_MASTER AS
@@ -9,7 +9,7 @@ SELECT
     f.post_id,
     f.post_title,
     f.published_at_utc,
-    f.duration_sec,
+    f.trending_date_iso,
     ch.channel_id,
     ch.channel_name,
     ch.platform,
@@ -29,14 +29,15 @@ SELECT
     dt.is_weekend,
     f.views,
     f.likes,
+    f.dislikes,
     f.comments,
-    f.shares,
-    f.saves,
     f.total_engagements,
-    NVL(ROUND(((f.likes + f.comments + f.shares) / NULLIF(f.views, 0)) * 100, 4), 0) AS sql_verified_er_pct,
+    NVL(ROUND(((f.likes + f.dislikes + f.comments) / NULLIF(f.views, 0)) * 100, 4), 0) AS sql_verified_er_pct,
     f.engagement_rate_pct,
     f.weighted_engagement_rate_pct,
-    f.virality_share_rate_pct,
+    f.like_ratio_pct,
+    f.comments_disabled,
+    f.ratings_disabled,
     f.is_zero_view,
     f.is_viral_outlier,
     f.outlier_reason
@@ -52,9 +53,9 @@ SELECT
     dt.day_of_week_name,
     dt.hour_of_day,
     dt.time_slot,
-    COUNT(*)                                  AS post_count,
-    ROUND(AVG(f.engagement_rate_pct), 4)      AS mean_er_pct,
-    ROUND(AVG(f.views), 0)                    AS avg_views
+    COUNT(*)                              AS video_count,
+    ROUND(AVG(f.engagement_rate_pct), 4)  AS mean_er_pct,
+    ROUND(AVG(f.views), 0)                AS avg_views
 FROM FACT_POST_ENGAGEMENT f
 JOIN DIM_DATETIME dt ON f.datetime_key = dt.datetime_key
 WHERE f.views > 0
@@ -63,7 +64,7 @@ GROUP BY dt.day_of_week_num, dt.day_of_week_name, dt.hour_of_day, dt.time_slot;
 CREATE OR REPLACE VIEW VW_PBI_CONTENT_TYPE_RANKING AS
 SELECT
     ct.content_type,
-    COUNT(*)                                                              AS post_count,
+    COUNT(*)                                                              AS video_count,
     SUM(f.views)                                                          AS total_views,
     SUM(f.total_engagements)                                              AS total_engagements,
     ROUND(AVG(f.engagement_rate_pct), 4)                                  AS mean_er_pct,
@@ -74,13 +75,3 @@ SELECT
 FROM FACT_POST_ENGAGEMENT f
 JOIN DIM_CONTENT_TYPE ct ON f.content_type_key = ct.content_type_key
 GROUP BY ct.content_type;
-
-CREATE OR REPLACE VIEW VW_PBI_OUTLIER_POSTS AS
-SELECT *
-FROM VW_PBI_ENGAGEMENT_MASTER
-WHERE is_viral_outlier = 'Y';
-
-CREATE OR REPLACE VIEW VW_PBI_DATA_QUALITY_SUMMARY AS
-SELECT stage, row_count, notes, logged_at
-FROM AUDIT_DATA_QUALITY_LOG
-ORDER BY dq_log_id;

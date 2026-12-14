@@ -1,59 +1,56 @@
 // ============================================================================
-// DAX Measures for Power BI Content Engagement Dashboard
+// DAX Measures for Power BI Content Engagement Dashboard (INvideos.csv)
 // ============================================================================
 
-Active Posts = COUNTROWS(fact_post_engagement)
+Active Videos = COUNTROWS(fact_post_engagement)
 
 Total Views = SUM(fact_post_engagement[views])
 
 Total Likes = SUM(fact_post_engagement[likes])
 
-Total Comments = SUM(fact_post_engagement[comments])
+Total Dislikes = SUM(fact_post_engagement[dislikes])
 
-Total Shares = SUM(fact_post_engagement[shares])
+Total Comments = SUM(fact_post_engagement[comments])
 
 Total Engagements =
 SUMX(
     fact_post_engagement,
-    fact_post_engagement[likes] + fact_post_engagement[comments] + fact_post_engagement[shares]
+    fact_post_engagement[likes] + fact_post_engagement[dislikes] + fact_post_engagement[comments]
 )
 
-// Average Post-Level Engagement Rate (%) with safe zero-view handling
+// Average Video-Level Engagement Rate (%) with safe zero-view handling
 Avg Post Engagement Rate (%) =
 AVERAGEX(
     fact_post_engagement,
     DIVIDE(
-        fact_post_engagement[likes] + fact_post_engagement[comments] + fact_post_engagement[shares],
+        fact_post_engagement[likes] + fact_post_engagement[dislikes] + fact_post_engagement[comments],
         fact_post_engagement[views],
         0
     ) * 100
 )
 
-// Volume-Weighted Portfolio Engagement Rate (%)
 Portfolio Weighted ER (%) =
 DIVIDE([Total Engagements], [Total Views], 0) * 100
 
-// Median Engagement Rate (%) (robust against viral outliers)
 Median Engagement Rate (%) =
 MEDIAN(fact_post_engagement[engagement_rate_pct])
 
-// Baseline Engagement Rate excluding Viral Outliers
 Baseline ER Excl Outliers (%) =
 CALCULATE(
     [Avg Post Engagement Rate (%)],
     fact_post_engagement[is_viral_outlier] = FALSE()
 )
 
-Viral Outlier Posts =
+Viral Outlier Videos =
 CALCULATE(
-    [Active Posts],
+    [Active Videos],
     fact_post_engagement[is_viral_outlier] = TRUE()
 )
 
-Zero View Posts =
+Ratings Disabled Videos =
 CALCULATE(
-    [Active Posts],
-    fact_post_engagement[is_zero_view] = TRUE()
+    [Active Videos],
+    fact_post_engagement[ratings_disabled] = TRUE()
 )
 
 Content Type ER Rank =

@@ -1,10 +1,530 @@
-post_id,channel_id,channel_name,domain,subcategory,platform,post_title,content_type,published_at,duration_sec,views,likes,comments,shares,saves,post_status,dq_failure_reason,published_at_utc
-POST_00001,CH_SP_01,Gridiron & Pitch Daily,Sports,Football,YouTube,Football Match Recap #1,Match Recap,2025-10-10T11:51:17Z,499,115075.0,5417.0,1211.0,1008.0,807.0,ACTIVE,DUPLICATE_POST_ID,
-POST_00006,CH_SP_02,CourtSide Breakdown,Sports,Basketball,YouTube,Basketball Live Stream Replay #6,Live Stream Replay,2025-10-12T19:59:28Z,4194,31013.0,1815.0,326.0,292.0,124.0,ACTIVE,DUPLICATE_POST_ID,
-POST_00026,CH_EN_01,CinePulse Trailers,Entertainment,Film & TV,YouTube,Film & TV Short Highlight #26,short highlight,2025-12-01T01:44:16Z,58,46944.0,1380.0,206.0,343.0,73.0,ACTIVE,DUPLICATE_POST_ID,
-POST_DEL_001,CH_SP_03,Boundary & Wicket Hub,Sports,Cricket,YouTube Shorts,[Deleted video],Short Highlight,2025-07-12T18:20:00Z,40,12400.0,910.0,85.0,110.0,40.0,DELETED,DELETED_OR_UNAVAILABLE_POST,
-POST_DEL_002,CH_EN_01,CinePulse Trailers,Entertainment,Film & TV,YouTube,Leaked Teaser (Removed by Studio),Trailer & Teaser,2025-06-20T20:00:00Z,95,,,,,,DELETED,DELETED_OR_UNAVAILABLE_POST,
-POST_DEL_003,CH_SP_04,Apex Esports Arena,Sports,Esports,YouTube,Private Scrim VOD,Live Stream Replay,2025-05-03T21:10:00Z,2400,800.0,45.0,5.0,2.0,1.0,PRIVATE,DELETED_OR_UNAVAILABLE_POST,
-POST_00121,CH_SP_03,Boundary & Wicket Hub,Sports,Cricket,YouTube Shorts,Cricket Short Highlight #121,Short Highlight,INVALID_DATE,60,19270.0,930.0,143.0,94.0,95.0,ACTIVE,INVALID_PUBLISHED_AT_TIMESTAMP,
-POST_00089,CH_EN_03,PopCulture Overtime,Entertainment,Comedy & Talk,YouTube,Comedy & Talk Match Recap #89,Match Recap,2025-05-16T12:10:22Z,324,80579.0,4392.0,954.0,-4.0,288.0,ACTIVE,NEGATIVE_OR_NULL_METRIC,2025-05-16 12:10:22+00:00
-POST_ZERO_003,CH_SP_02,CourtSide Breakdown,Sports,Basketball,YouTube,Corrupted Telemetry Zero Views With Likes,Short Highlight,2025-10-11T19:00:00Z,45,0.0,18.0,2.0,1.0,0.0,ACTIVE,CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS,2025-10-11 19:00:00+00:00
+post_id,post_title,channel_name,views,likes,dislikes,comments,video_error_or_removed,dq_failure_reason
+#NAME?,స‌మంత కంట‌త‌డి | Samantha became EMOTIONAL @ Samantha naga chaithanya marriage Reception,Friday Poster,31052,36,11,2,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,कुंभ राशि वालों के लिए 12 नवंबर - 18 नवंबर का राशिफल,Jansatta,30659,180,36,3,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"घर में चुपचाप यहाँ रख दे एक लौंग , इतना बरसेगा पैसा कि आप संभाल नहीं पाओगे",Health Tips for You,743321,2570,1154,294,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"18 नवम्बर 2017शनि अमावस्या को जरा से काले तिल रातोरात चमका देगे आपकी किस्मत,बदलेगा भाग्य।बड़ा शनिवार!",AstroMitram,28816,376,31,29,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEST MOM EVER- Things you would love to hear from your mom - (ODF),Old Delhi Films,14529,1018,131,83,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"18 नवम्बर 2017शनि अमावस्या को जरा से काले तिल रातोरात चमका देगे आपकी किस्मत,बदलेगा भाग्य।बड़ा शनिवार!",AstroMitram,36956,442,37,29,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEST MOM EVER- Things you would love to hear from your mom - (ODF),Old Delhi Films,20289,1221,154,95,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,জিৎ তার মেয়ের সঙ্গে Children's Day-তে কি করলেন দেখুন | Jeet & his Daughter on Children's Day at Home,Cine Gossip,12462,74,6,4,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,জিৎ তার মেয়ের সঙ্গে Children's Day-তে কি করলেন দেখুন | Jeet & his Daughter on Children's Day at Home,Cine Gossip,40104,170,14,12,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Hyper Aadi's Skits target women & vulnerable people || Social Activist Devi - TV9 Today,TV9 Today,228047,1395,678,1928,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Hyper aadhi vs Social Activist Devi part 2 || Jabardasth Aadi || Noix Tv,NOIX TV,90335,856,257,1923,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,17 November 2017-The Hindu Editorial News Paper Analysis- [UPSC/SSC/IBPS] Current affairs,Study IQ education,52068,2581,35,562,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Taarak Mehta Ka Ooltah Chashmah - तारक मेहता - Ep 2339 - 16th November, 2017",SAB TV,133419,419,81,56,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Hyper Aadi's Skits target women & vulnerable people || Social Activist Devi - TV9 Today,TV9 Today,350902,1815,973,2533,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Taarak Mehta Ka Ooltah Chashmah - तारक मेहता - Ep 2339 - 16th November, 2017",SAB TV,165157,484,99,68,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Hyper Aadi's Skits target women & vulnerable people || Social Activist Devi - TV9 Today,TV9 Today,420927,2033,1149,2889,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,RAMAYANAM PART- 5  | Unknown Facts About Ramayanam in Telugu | Vikram Aditya | EP#95,Vikram Aditya,126158,3493,107,1054,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Hyper aadhi vs Social Activist Devi part 2 || Jabardasth Aadi || Noix Tv,NOIX TV,190283,1252,493,2667,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Hyper Aadi's Skits target women & vulnerable people || Social Activist Devi - TV9 Today,TV9 Today,464464,2173,1225,2637,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Punyalan Private Limited Promo 2 | Running Successfully In Theatres | Jayasurya | Ranjith Sankar,DREAMS N BEYOND,40712,388,6,21,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Daily Promise and Prayer by Bro. P. Satish Kumar from Calvary Temple - 20.11.2017,Calvary Temple Hyderabad,15813,1096,17,173,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,RAMAYANAM PART- 5  | Unknown Facts About Ramayanam in Telugu | Vikram Aditya | EP#95,Vikram Aditya,153463,3769,121,929,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Punyalan Private Limited Promo 2 | Running Successfully In Theatres | Jayasurya | Ranjith Sankar,DREAMS N BEYOND,69060,608,12,37,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Hyper Aadi's Skits target women & vulnerable people || Social Activist Devi - TV9 Today,TV9 Today,509903,2295,1305,2733,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Punyalan Private Limited Promo 2 | Running Successfully In Theatres | Jayasurya | Ranjith Sankar,DREAMS N BEYOND,115920,978,19,64,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Agnisakshi - 21st November 2017 - ಅಗ್ನಿಸಾಕ್ಷಿ,Colors Kannada,30715,52,15,5,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,RAMAYANAM PART- 5  | Unknown Facts About Ramayanam in Telugu | Vikram Aditya | EP#95,Vikram Aditya,169316,3904,134,1173,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Posani Krishna Murali Reaction on Nara Lokesh Comments | Nandi Awards Controversy | YOYO TV Channel,YOYO TV Channel,20507,310,21,76,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jawaan Movie Theatrical Trailer | Sai Dharam Tej | Mehreen Pirzada | Thaman S | #JawaanTrailer,Arunachal Creations,1058922,21056,1452,1270,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pove Pora | 23rd November 2017 | Full Episode 19 | ETV Plus,ETV Plus India,141162,1603,134,688,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MEME REVIEW: Stolen Bike Meme,PewDiePie,1294899,139597,2040,14323,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Thanksgiving And Trump's (Lack Of) Giving,The Late Show with Stephen Colbert,942454,13685,755,1867,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,கந்து வட்டிலிருந்து  அஜித்-ஐ காப்பாற்றிய  விஜய்! சூர்யா !!,Connecting,84249,791,125,122,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Punyalan Private Limited Promo 2 | Running Successfully In Theatres | Jayasurya | Ranjith Sankar,DREAMS N BEYOND,145995,1198,24,92,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jawaan Movie Theatrical Trailer | Sai Dharam Tej | Mehreen Pirzada | Thaman S | #JawaanTrailer,Arunachal Creations,1331532,23370,1676,1066,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pove Pora | 23rd November 2017 | Full Episode 19 | ETV Plus,ETV Plus India,501589,3092,347,1359,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MEME REVIEW: Stolen Bike Meme,PewDiePie,1841122,175431,2650,17099,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Thanksgiving And Trump's (Lack Of) Giving,The Late Show with Stephen Colbert,1347634,16608,977,2290,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jawaan Movie Theatrical Trailer | Sai Dharam Tej | Mehreen Pirzada | Thaman S | #JawaanTrailer,Arunachal Creations,1451965,24205,1751,1082,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MEME REVIEW: Stolen Bike Meme,PewDiePie,2090558,190071,2909,17938,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jawaan Movie Theatrical Trailer | Sai Dharam Tej | Mehreen Pirzada | Thaman S | #JawaanTrailer,Arunachal Creations,1512933,24583,1781,1101,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Kundali Bhagya - कुंडली भाग्य - Episode 100  - November 26, 2017 - Preview",zeetv,466051,1591,116,77,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MEME REVIEW: Stolen Bike Meme,PewDiePie,2254977,199485,3052,18356,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Kundali Bhagya - कुंडली भाग्य - Episode 100  - November 26, 2017 - Preview",zeetv,592967,1788,151,102,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jawaan Movie Theatrical Trailer | Sai Dharam Tej | Mehreen Pirzada | Thaman S | #JawaanTrailer,Arunachal Creations,1548926,24753,1801,1111,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"इस राजपूत शेर ने ममता बनर्जी,दीपिका पादुकोण,आज़म खान और भंसाली को दिया जवाब",APNA INDIA,77526,458,156,179,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ஜெ.வின் தங்கை அதிரடி ஜெ.வின் மகள் அம்ருதா என்று அறிவிப்பு Jayalalitha Daughter Amrutha  Sailaja,New Bharathi Studio,113565,354,40,33,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sucha Yaar - JATTAN DA PROGRAM [Official Teaser] | Art Attack | Upcoming Beat Punjabi Song 2017,Art Attack Records,18580,475,19,70,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ஜெ.வின் தங்கை அதிரடி ஜெ.வின் மகள் அம்ருதா என்று அறிவிப்பு Jayalalitha Daughter Amrutha  Sailaja,New Bharathi Studio,152819,413,49,42,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Har Mard Ka Dard -3,Irahul Vohra,63248,5083,89,632,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,சோபன் பாபுவின் பொண்டாட்டி தான் ஜெயலலிதா - வெளியான ஆதாரம்,Next Gen,36428,57,18,6,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sucha Yaar - JATTAN DA PROGRAM [Official Teaser] | Art Attack | Upcoming Beat Punjabi Song 2017,Art Attack Records,41874,604,28,77,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Salman Khan AVOIDS Akshay Kumar At IFFI 2017 Closing Ceremony | LehrenTV,Lehren TV,62158,224,46,137,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Virat Kohli meet newly-crowned Miss World Manushi Chhillar !,Himalayan News,25459,191,16,8,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,சோபன் பாபுவின் பொண்டாட்டி தான் ஜெயலலிதா - வெளியான ஆதாரம்,Next Gen,76547,102,44,14,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Virat Kohli meet newly-crowned Miss World Manushi Chhillar !,Himalayan News,43532,251,26,21,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,India vs Sri Lanka: Sri Lankan cricket team wore mask in order to safe guard from pollution,News Nation,128865,359,87,48,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Virat Kohli meet newly-crowned Miss World Manushi Chhillar !,Himalayan News,54110,282,36,25,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Shashi Kapoor passes away at 79  | FilmiBeat,FilmiBeat,42166,210,16,50,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,When maa falls ill | The Timeliners,The Timeliners,315001,15060,896,1085,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Shashi Kapoor passes away at 79  | FilmiBeat,FilmiBeat,64834,288,29,56,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,All Sports Golf Battle 2 | Dude Perfect,Dude Perfect,8643326,299732,5168,23303,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,India vs Sri Lanka: Sri Lankan cricket team wore mask in order to safe guard from pollution,News Nation,183132,524,146,167,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,శాడిస్ట్ భర్త రాజేష్ కు పురుషత్వ పరీక్షా...ఇంతకీ ఏమైందంటే. Medical Test to Rajesh,Entertainment Circle,109319,79,255,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,When maa falls ill | The Timeliners,The Timeliners,497904,18920,1216,1236,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ஜெயலலிதா விதைத்த வினைகள்... | Jayalalitha Memory | 1 year of ADMK Highlights,Nakkheeran TV,97476,701,129,99,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,All Sports Golf Battle 2 | Dude Perfect,Dude Perfect,9828746,316976,5797,23221,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,శాడిస్ట్ భర్త రాజేష్ కు పురుషత్వ పరీక్షా...ఇంతకీ ఏమైందంటే. Medical Test to Rajesh,Entertainment Circle,189900,94,355,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,When maa falls ill | The Timeliners,The Timeliners,571344,20172,1329,1307,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,All Sports Golf Battle 2 | Dude Perfect,Dude Perfect,10558591,325481,6104,24107,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Review On Bigg Boss 11: Gauri Pradhan SLASHES Hina Khan!,Saas Bahu Aur Betiyaan,179342,1278,152,311,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,When maa falls ill | The Timeliners,The Timeliners,611694,20945,1399,1369,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Deivamagal Episode 1410, 09/12/17",VikatanTV,707246,4094,1083,694,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Deivamagal Episode 1410, 09/12/17",VikatanTV,945443,4816,1268,785,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,पूरी जिंदगी शशि कपूर की पत्नी ने शशि से छुपाया इतना बड़ा राज.,AK news,768372,4114,533,60,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"11 December, 2017 The Hindu Discussion, Wassenaar, WTO, Triple talaq, North Korea",only ias,29607,0,0,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"അനുഷ്ക- വിരാട് വിവാഹം, ചിലവ് കേട്ടാല്‍ ഞെട്ടും | Oneindia Malayalam",Oneindia Malayalam | വണ്‍ഇന്ത്യ മലയാളം,95688,274,106,34,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Tech Talks #372 - Shatter Proof, iMac Pro, 1Gbps Internet, Google Search,  LG V30+",Technical Guruji,155580,25502,796,4025,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,திருச்செந்தூர் முருகன் கோவிலில் பிரகார மண்டபம் இடிந்து விழுந்து விபத்து : கோவில் நடை சாத்தப்பட்டது,News7 Tamil,80449,198,45,32,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"അനുഷ്ക- വിരാട് വിവാഹം, ചിലവ് കേട്ടാല്‍ ഞെട്ടും | Oneindia Malayalam",Oneindia Malayalam | വണ്‍ഇന്ത്യ മലയാളം,134615,371,142,48,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,PADMAN Official Trailer | Akshay Kumar | Sonam Kapoor | Radhika Apte | 26th Jan 2018,Sony Pictures India,15008459,268732,13081,17208,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Deivamagal Episode 1415, 15/12/17",VikatanTV,610214,3572,1078,406,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,రోజా నీ వీడియోలు నా దగ్గర ఉన్నాయ్ చూపించమంటావా ??  | Pawan Kalyan Fan fires on MLA Roja | Film Jalsa,Film Jalsa,185387,5062,877,1093,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,திருச்செந்தூர் முருகன் கோவிலில் பிரகார மண்டபம் இடிந்து விழுந்து விபத்து : கோவில் நடை சாத்தப்பட்டது,News7 Tamil,108409,245,56,36,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ఈ రోజు మాస శివరాత్రి. ఇంట్లో ఇలా చేస్తే కోటి జన్మల పుణ్యం | Masa Shivatarti | Eagle Media Works,Eagle Media Works,97791,408,43,21,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Every Extrovert Ammayi Ever | Girl Formula | Chai Bisket,Girl Formula,95640,2447,124,251,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,PADMAN Official Trailer | Akshay Kumar | Sonam Kapoor | Radhika Apte | 26th Jan 2018,Sony Pictures India,20620951,350846,18209,21430,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,రోజా నీ వీడియోలు నా దగ్గర ఉన్నాయ్ చూపించమంటావా ??  | Pawan Kalyan Fan fires on MLA Roja | Film Jalsa,Film Jalsa,309886,6163,1203,1394,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Every Extrovert Ammayi Ever | Girl Formula | Chai Bisket,Girl Formula,154320,3100,184,313,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,PADMAN Official Trailer | Akshay Kumar | Sonam Kapoor | Radhika Apte | 26th Jan 2018,Sony Pictures India,22497031,381475,20542,24788,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,రోజా నీ వీడియోలు నా దగ్గర ఉన్నాయ్ చూపించమంటావా ??  | Pawan Kalyan Fan fires on MLA Roja | Film Jalsa,Film Jalsa,341802,6411,1296,1534,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,PADMAN Official Trailer | Akshay Kumar | Sonam Kapoor | Radhika Apte | 26th Jan 2018,Sony Pictures India,24065621,404786,22557,26631,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,రోజా నీ వీడియోలు నా దగ్గర ఉన్నాయ్ చూపించమంటావా ??  | Pawan Kalyan Fan fires on MLA Roja | Film Jalsa,Film Jalsa,358034,6532,1335,1577,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,PADMAN Official Trailer | Akshay Kumar | Sonam Kapoor | Radhika Apte | 26th Jan 2018,Sony Pictures India,25484419,423565,24330,28065,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அப்போலோ மருத்துவமனையில் சிகிச்சை பெற்றபோது ஜெயலலிதா பழச்சாறு அருந்தும் வீடியோ,News7 Tamil,60961,100,29,21,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,PADMAN Official Trailer | Akshay Kumar | Sonam Kapoor | Radhika Apte | 26th Jan 2018,Sony Pictures India,26983244,440666,25662,29102,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,தினகரனுக்கு இரண்டு ஆண்டு சிறை  |TTV Dinakaran Arrest | Jayalalitha Death Latest News| Political News,Mithra Creation,69593,244,189,52,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,भगवान होने के सबूत ! भगवान सच में है | Can You Prove God's Existence?,PuneetSway,79485,1817,138,149,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Katrina Kaif Imitates Salman Khan | Moment | The Voice India Kids - Season 2,The Voice India Kids,78199,1068,34,17,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அப்போலோ மருத்துவமனையில் சிகிச்சை பெற்றபோது ஜெயலலிதா பழச்சாறு அருந்தும் வீடியோ,News7 Tamil,69021,113,39,21,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,PADMAN Official Trailer | Akshay Kumar | Sonam Kapoor | Radhika Apte | 26th Jan 2018,Sony Pictures India,28080774,450360,26383,29837,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Kundali Bhagya - कुंडली भाग्य - Episode 119  - December 22, 2017 - Preview",zeetv,295281,1072,79,36,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Katrina Kaif Imitates Salman Khan | Moment | The Voice India Kids - Season 2,The Voice India Kids,179847,1685,86,38,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Katrina Kaif Imitates Salman Khan | Moment | The Voice India Kids - Season 2,The Voice India Kids,255907,2214,115,45,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Katrina Kaif Imitates Salman Khan | Moment | The Voice India Kids - Season 2,The Voice India Kids,330285,2642,131,53,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Chiranjeevi & Pawan Kalyan Chat at Raj Bhavan || Governor Christian Fraternity || NTV,NTV Telugu,393709,0,0,197,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Chiranjeevi & Pawan Kalyan Chat at Raj Bhavan || Governor Christian Fraternity || NTV,NTV Telugu,410415,0,0,201,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Why Virat is not happy with the practice wickets in Cape Town? | India Tour of South Africa,Xtra Time,254221,2140,126,326,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"ആട് 2 കണ്ട് വിജയും,സൂര്യയും പറഞ്ഞത് കേട്ടോ,രോമാഞ്ചിക്കും | Vijay and surya response on aadu 2",FILM COURT,55057,548,124,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,What husband did to his newly wedded wife | Watch Funny Video | Oh My God Latest Episode,Kaumudy,110633,711,97,67,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"ആട് 2 കണ്ട് വിജയും,സൂര്യയും പറഞ്ഞത് കേട്ടോ,രോമാഞ്ചിക്കും | Vijay and surya response on aadu 2",FILM COURT,98649,852,239,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,న్యూ ఇయర్ సెలబ్రేషన్స్ లో సమంత దారుణం... పాపం నాగచైతన్య! | Samantha New year Celebration 2018,Tollywood Nagar,482396,743,474,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,న్యూ ఇయర్ సెలబ్రేషన్స్ లో సమంత దారుణం... పాపం నాగచైతన్య! | Samantha New year Celebration 2018,Tollywood Nagar,602941,898,630,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ComeBack of Nokia | Nokia वापसी की पूरी कहानी  | Case Study  | Dr Vivek Bindra,Dr. Vivek Bindra: Motivational Speaker,170807,21859,193,4425,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,న్యూ ఇయర్ సెలబ్రేషన్స్ లో సమంత దారుణం... పాపం నాగచైతన్య! | Samantha New year Celebration 2018,Tollywood Nagar,716219,1025,748,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Ishq Mein Marjawan - 4th January 2018 - इश्क़ में मरजावाँ,Colors TV,64164,199,23,19,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,న్యూ ఇయర్ సెలబ్రేషన్స్ లో సమంత దారుణం... పాపం నాగచైతన్య! | Samantha New year Celebration 2018,Tollywood Nagar,790799,1082,810,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Suriya Extraordinary Speech at Gang Movie Pre Release Event | Keerthy Suresh | Anirudh | NewsQube,NewsQube,319067,4021,150,390,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,மூன்று மாத நாடகத்தை அம்பலப்படுத்திய பதறவைக்கும்  சி.சி.டி.வி வீடியோ காட்சி!,Suda Suda,56912,101,105,46,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,40 AWESOME BALLOON TRICKS!,Power Vision,143945,717,119,44,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kathi Mahesh seems disturbed - Venu Madhav - TV9 Now,TV9 NOW,383780,2343,1268,2155,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Suriya Extraordinary Speech at Gang Movie Pre Release Event | Keerthy Suresh | Anirudh | NewsQube,NewsQube,447021,4952,225,540,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,மூன்று மாத நாடகத்தை அம்பலப்படுத்திய பதறவைக்கும்  சி.சி.டி.வி வீடியோ காட்சி!,Suda Suda,144396,205,280,74,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#MahaaNews Sensation: #MaheshKathi Leaves From Live Show Not Able To Answer #DirectorVivek Question,Mahaa News,1436199,20992,2088,8592,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kathi Mahesh seems disturbed - Venu Madhav - TV9 Now,TV9 NOW,515005,2771,1472,2503,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,8 January 2018 - The Hindu Editorial News Paper Analysis- [UPSC/SSC/IBPS/RBI/IAS] Current affairs,Study IQ education,68328,2901,63,595,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,కౌన్సిలింగ్ కు వెళ్ళిన ప్రదీప్.. శిక్ష ఏంటో తెలుసా?  || Anchor Pradeep To Attend Police Counselling,OmFut,136057,553,124,79,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Suriya Extraordinary Speech at Gang Movie Pre Release Event | Keerthy Suresh | Anirudh | NewsQube,NewsQube,490932,5326,257,502,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,மூன்று மாத நாடகத்தை அம்பலப்படுத்திய பதறவைக்கும்  சி.சி.டி.வி வீடியோ காட்சி!,Suda Suda,226922,279,464,93,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#MahaaNews Sensation: #MaheshKathi Leaves From Live Show Not Able To Answer #DirectorVivek Question,Mahaa News,1912194,23861,2492,9520,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dope Tech of CES 2018! [Part 1],Marques Brownlee,765436,40047,358,1820,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sketch 2-Minute Review | Chiyaan Vikram | Tamannaah | Fully Filmy,Fully Filmy,131101,3142,112,187,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Venkatesh Scenes | To Be Add in Pawan Kalyan | Agnathavasi Movie,ETV Telangana,79533,1088,58,40,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sketch 2-Minute Review | Chiyaan Vikram | Tamannaah | Fully Filmy,Fully Filmy,162889,3497,139,198,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Venkatesh Scenes | To Be Add in Pawan Kalyan | Agnathavasi Movie,ETV Telangana,145979,1472,105,53,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,TVF INMATES | S01E05 | Reaction w/ Chuck & Olena!,jaby koay,51574,1116,45,294,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sketch 2-Minute Review | Chiyaan Vikram | Tamannaah | Fully Filmy,Fully Filmy,176156,3618,146,201,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Venkatesh Scenes | To Be Add in Pawan Kalyan | Agnathavasi Movie,ETV Telangana,185671,1635,124,59,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Real Sociedad vs Barcelona 2-4 - All Goals & Extended Highlights - La Liga 14/01/2018 HD,GOLAZO TV,3709068,34607,1462,3412,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,TVF INMATES | S01E05 | Reaction w/ Chuck & Olena!,jaby koay,66230,1227,55,319,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Venkatesh Scenes | To Be Add in Pawan Kalyan | Agnathavasi Movie,ETV Telangana,217573,1732,148,58,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sketch 2-Minute Review | Chiyaan Vikram | Tamannaah | Fully Filmy,Fully Filmy,183634,3664,150,209,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,OMG!  Salman ने Shilpa को Film का नहीं बल्कि इस चीज का दिया Offer,NMF News,355516,2874,499,349,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Don't Fire The Hawaiian Who Hit The Emergency Alert,The Late Show with Stephen Colbert,817676,14254,276,945,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Real Sociedad vs Barcelona 2-4 - All Goals & Extended Highlights - La Liga 14/01/2018 HD,GOLAZO TV,4076091,35781,1585,3508,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,OMG!  Salman ने Shilpa को Film का नहीं बल्कि इस चीज का दिया Offer,NMF News,585110,3804,785,438,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,OMG!  Salman ने Shilpa को Film का नहीं बल्कि इस चीज का दिया Offer,NMF News,696342,4256,939,471,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Actor Kashinath Passes Away Due To Cancer In Bengaluru,Tv9 Kannada,99933,241,92,64,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,OMG!  Salman ने Shilpa को Film का नहीं बल्कि इस चीज का दिया Offer,NMF News,791738,4575,1044,491,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Shrimad Bhagwat Katha || Day -4 || Lucknow ||,Shri Devkinandan Thakur Ji,32748,2797,77,148,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,OMG!  Salman ने Shilpa को Film का नहीं बल्कि इस चीज का दिया Offer,NMF News,822393,4646,1066,506,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,நித்யானந்தா சீடர்கள் பேசுவதுதான் ஆன்மீக அரசியல்! Thirumurugan Gandhi Exclusive | MT 124,BehindwoodsTV,176449,4193,326,636,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,నాకు నా పెళ్ళాం వద్దు నాకు నా మొగుడు వద్దు | Police Officers extramarital Affair Busted In Telangana,PTV,320188,645,220,141,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Deivamagal Episode 1445, 23/01/18",VikatanTV,829846,4412,1599,734,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ఏఎస్పీ సునీత – సీఐ మల్లికార్జున్‌రెడ్డి వాట్సాప్ మెసేజీలు ఇదేనంట.?  Tollywood Nine,Tollywood Nine,29828,64,58,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"DILL TON BLACCK Video Song | Jassi Gill Feat. Badshah | Jaani, B Praak | New Song 2018",T-Series,3455624,121925,12995,9597,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,నాకు నా పెళ్ళాం వద్దు నాకు నా మొగుడు వద్దు | Police Officers extramarital Affair Busted In Telangana,PTV,579742,876,353,172,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Types Of People in Office || By Pranav Nagpal,Pranav Nagpal,310030,5677,94,298,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ఏఎస్పీ సునీత – సీఐ మల్లికార్జున్‌రెడ్డి వాట్సాప్ మెసేజీలు ఇదేనంట.?  Tollywood Nine,Tollywood Nine,61021,89,210,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,25 जनवरी बड़ा गुरुवार बस गुड़ का यह छोटा सा उपाय इतना आयेगा पैसा की संभाल नही पाओगे,agn,150632,993,122,21,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"DILL TON BLACCK Video Song | Jassi Gill Feat. Badshah | Jaani, B Praak | New Song 2018",T-Series,6019930,144535,15513,11809,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ಸೆಲ್ಪಿ ಹುಚ್ಚಿನಿಂದ ಮಾಡಿಕೊಂಡ ಎಡವಟ್ಟು | ಭಾಯಾನಕರ ದೃಶ್ಯವನ್ನು ನೋಡಿ | Kannada News | Viral Videos 2018,Top Kannada TV,255783,600,178,112,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Types Of People in Office || By Pranav Nagpal,Pranav Nagpal,321099,6792,320,460,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,నాకు నా పెళ్ళాం వద్దు నాకు నా మొగుడు వద్దు | Police Officers extramarital Affair Busted In Telangana,PTV,617507,912,381,180,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,25 जनवरी बड़ा गुरुवार बस गुड़ का यह छोटा सा उपाय इतना आयेगा पैसा की संभाल नही पाओगे,agn,175241,1049,142,22,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"DILL TON BLACCK Video Song | Jassi Gill Feat. Badshah | Jaani, B Praak | New Song 2018",T-Series,8151118,161705,17016,12322,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആദി കണ്ട ദുൽഖറിന്റെ പ്രതികരണം പ്രണവിനെ കുറിച്ച് കുഞ്ഞിക്ക പറഞ്ഞത് | Pranav | Aadhi | Dulquer Salmaan,First Show,107596,884,200,24,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ಸೆಲ್ಪಿ ಹುಚ್ಚಿನಿಂದ ಮಾಡಿಕೊಂಡ ಎಡವಟ್ಟು | ಭಾಯಾನಕರ ದೃಶ್ಯವನ್ನು ನೋಡಿ | Kannada News | Viral Videos 2018,Top Kannada TV,413748,789,264,139,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Sembarathi - Episode 73 - January 25, 2018 - Best Scene",zeetamil,110142,211,35,11,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,25 जनवरी बड़ा गुरुवार बस गुड़ का यह छोटा सा उपाय इतना आयेगा पैसा की संभाल नही पाओगे,agn,175775,1048,142,23,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAA - Short Film | Ondraga Originals | Sarjun KM | Sundaramurthy KS,Ondraga Entertainment,292749,18093,524,2233,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആദി കണ്ട ദുൽഖറിന്റെ പ്രതികരണം പ്രണവിനെ കുറിച്ച് കുഞ്ഞിക്ക പറഞ്ഞത് | Pranav | Aadhi | Dulquer Salmaan,First Show,264610,1637,421,54,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAA - Short Film | Ondraga Originals | Sarjun KM | Sundaramurthy KS,Ondraga Entertainment,648822,27374,854,3080,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആദി കണ്ട ദുൽഖറിന്റെ പ്രതികരണം പ്രണവിനെ കുറിച്ച് കുഞ്ഞിക്ക പറഞ്ഞത് | Pranav | Aadhi | Dulquer Salmaan,First Show,344242,2015,537,54,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAA - Short Film | Ondraga Originals | Sarjun KM | Sundaramurthy KS,Ondraga Entertainment,1012582,37034,1236,3854,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Uday Kiran Wife Vishitha's Present LIFE Will SHOCK You! | Latest Celebrity Updates | Total Tollywood,Total Tollywood,161178,611,302,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആദി കണ്ട ദുൽഖറിന്റെ പ്രതികരണം പ്രണവിനെ കുറിച്ച് കുഞ്ഞിക്ക പറഞ്ഞത് | Pranav | Aadhi | Dulquer Salmaan,First Show,420164,2403,629,62,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAA - Short Film | Ondraga Originals | Sarjun KM | Sundaramurthy KS,Ondraga Entertainment,1381272,47515,1653,4633,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Uday Kiran Wife Vishitha's Present LIFE Will SHOCK You! | Latest Celebrity Updates | Total Tollywood,Total Tollywood,397461,1090,805,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAA - Short Film | Ondraga Originals | Sarjun KM | Sundaramurthy KS,Ondraga Entertainment,1381272,47515,1653,4633,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAA - Short Film | Ondraga Originals | Sarjun KM | Sundaramurthy KS,Ondraga Entertainment,1726001,56553,1968,5195,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Uday Kiran Wife Vishitha's Present LIFE Will SHOCK You! | Latest Celebrity Updates | Total Tollywood,Total Tollywood,542966,1281,1126,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAA - Short Film | Ondraga Originals | Sarjun KM | Sundaramurthy KS,Ondraga Entertainment,1726001,56553,1968,5195,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Tholi Prema Theatrical Trailer | Varun Tej | Raashi Khanna | Thaman S | Venky Atluri | #TholiPrema,Sri Venkateswara Cine Chitra,2520243,73063,1586,2781,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,2050 க்குள் நடக்கப்போகும் 26 ஆச்சரியமான நிகழ்வுகள் | What will happen before 2050 | Tamil |,Kollywood Talk,104215,1999,115,118,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ಅಮ್ಮವ್ರ್ ಜೊತೆ ಆಟ ಭಾಗ 3 | Ammavra Jothe Dangata | Kannada health tips | Lifestyle Kannada,Kannada Health Tips,113949,99,110,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Tholi Prema Theatrical Trailer | Varun Tej | Raashi Khanna | Thaman S | Venky Atluri | #TholiPrema,Sri Venkateswara Cine Chitra,3209316,80730,1880,3012,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,2050 க்குள் நடக்கப்போகும் 26 ஆச்சரியமான நிகழ்வுகள் | What will happen before 2050 | Tamil |,Kollywood Talk,165406,2436,148,141,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Tholi Prema Theatrical Trailer | Varun Tej | Raashi Khanna | Thaman S | Venky Atluri | #TholiPrema,Sri Venkateswara Cine Chitra,3553522,83466,1996,3213,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Agnisakshi - 2nd February 2018 - ಅಗ್ನಿಸಾಕ್ಷಿ,Colors Kannada,60808,119,28,8,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Tholi Prema Theatrical Trailer | Varun Tej | Raashi Khanna | Thaman S | Venky Atluri | #TholiPrema,Sri Venkateswara Cine Chitra,3784682,85076,2052,3281,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Made for Each Other I S2 EP-27 I Jo Jeeta Wohi Sikandar I Mazhavil Manorama,Mazhavil Manorama,360579,1636,242,967,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Tholi Prema Theatrical Trailer | Varun Tej | Raashi Khanna | Thaman S | Venky Atluri | #TholiPrema,Sri Venkateswara Cine Chitra,3932972,86015,2093,3327,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Made for Each Other I S2 EP-27 I Jo Jeeta Wohi Sikandar I Mazhavil Manorama,Mazhavil Manorama,360579,1636,242,967,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FLAMES | Web Series | S01E04 - Kya Se Kya Ho Gaya | The Timeliners,The Timeliners,1119874,98443,1969,7552,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Tapu's First Day At Work | Tapu Sena Special | Taarak Mehta Ka Ooltah Chashmah,SAB TV,234974,1450,186,81,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FLAMES | Web Series | S01E04 - Kya Se Kya Ho Gaya | The Timeliners,The Timeliners,1119874,98444,1969,7552,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Tapu's First Day At Work | Tapu Sena Special | Taarak Mehta Ka Ooltah Chashmah,SAB TV,234974,1450,186,81,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FLAMES | Web Series | S01E04 - Kya Se Kya Ho Gaya | The Timeliners,The Timeliners,1600592,114400,2756,8887,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,శుక్రవారం ఈ లక్ష్మి స్తుతి వింటే సాక్షాత్తు ఆ లక్ష్మీదేవి మీఇంట్లో తిరుగుతుంది Astha Lakshmi Stuthi,Natural HealthCare,143252,728,184,78,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Baal Veer  - बाल वीर - Episode 864 - 07th  February, 2018",Sony PAL,303586,647,171,52,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FLAMES | Web Series | S01E04 - Kya Se Kya Ho Gaya | The Timeliners,The Timeliners,1815186,120033,2955,9229,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Baal Veer  - बाल वीर - Episode 864 - 07th  February, 2018",Sony PAL,479172,991,295,80,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FLAMES | Web Series | S01E04 - Kya Se Kya Ho Gaya | The Timeliners,The Timeliners,1914735,122888,3036,9331,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FLAMES | Web Series | S01E04 - Kya Se Kya Ho Gaya | The Timeliners,The Timeliners,1975009,124812,3067,9321,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jetha & Taarak Run Around For Their Morning Tea | Taarak Mehta Ka Ooltah Chashmah,SAB TV,188345,1181,152,107,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Yentha Sakkagunnaave Lyrical - Rangasthalam Songs | Ram Charan, Samantha, Devi Sri Prasad",Lahari Music | T-Series,2555559,140772,4133,9332,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Bithiri Sathi On Karne Prabhakar Comments | Satirical Conversation With Savitri | Teenmaar News,V6 News Telugu,180162,1426,120,122,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Yentha Sakkagunnaave Lyrical - Rangasthalam Songs | Ram Charan, Samantha, Devi Sri Prasad",Lahari Music | T-Series,4494981,165279,5397,11111,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Yentha Sakkagunnaave Lyrical - Rangasthalam Songs | Ram Charan, Samantha, Devi Sri Prasad",Lahari Music | T-Series,5020485,169816,5683,11476,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Yentha Sakkagunnaave Lyrical - Rangasthalam Songs | Ram Charan, Samantha, Devi Sri Prasad",Lahari Music | T-Series,5752277,175565,6031,11943,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,DEAR MEN | Kalki Koechlin Slam Poetry | Reaction w/ Sara!,jaby koay,46451,1236,128,665,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Yentha Sakkagunnaave Lyrical - Rangasthalam Songs | Ram Charan, Samantha, Devi Sri Prasad",Lahari Music | T-Series,6388386,179970,6293,12273,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Chal Mohan Ranga TEASER | Nithiin | Pawan Kalyan | Megha Akash | Trivikram | Thaman | 2018 New Movie,Telugu Filmnagar,228018,3436,217,104,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dr. Gulati Gets Dumped - The Kapil Sharma Show,SET India,710708,4321,510,195,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,DEAR MEN | Kalki Koechlin Slam Poetry | Reaction w/ Sara!,jaby koay,67234,1501,156,929,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sindhionism : Marriage Phase - Part 05,Sindhionism,16666,2343,21,146,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Yentha Sakkagunnaave Lyrical - Rangasthalam Songs | Ram Charan, Samantha, Devi Sri Prasad",Lahari Music | T-Series,6878437,182707,6495,12538,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Chal Mohan Ranga TEASER | Nithiin | Pawan Kalyan | Megha Akash | Trivikram | Thaman | 2018 New Movie,Telugu Filmnagar,326336,4259,270,158,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Gundu Hanumantha Rao death || Celebrities pay tribute - TV9,TV9 Telugu,439469,1478,223,390,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அவசர அவசரமாக மருத்துவமனையில் சேர்க்கப்பட்ட விஷால்  | Actor Vishal admitted at hospital,Connecting,236944,0,0,126,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sindhionism : Marriage Phase - Part 05,Sindhionism,33200,3142,40,181,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Yentha Sakkagunnaave Lyrical - Rangasthalam Songs | Ram Charan, Samantha, Devi Sri Prasad",Lahari Music | T-Series,7335213,185383,6678,12453,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அவசர அவசரமாக மருத்துவமனையில் சேர்க்கப்பட்ட விஷால்  | Actor Vishal admitted at hospital,Connecting,516655,0,0,226,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Gundu Hanumantha Rao death || Celebrities pay tribute - TV9,TV9 Telugu,539117,1584,268,422,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nenjam Marappathillai - 21st to 23rd February  2018  Promo,Vijay Television,473939,2144,181,223,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Made for Each Other I S2 EP-34 I Scaring task with the Spirits I Mazhavil Manorama,Mazhavil Manorama,379294,1728,663,995,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அவசர அவசரமாக மருத்துவமனையில் சேர்க்கப்பட்ட விஷால்  | Actor Vishal admitted at hospital,Connecting,646652,0,0,245,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Gundu Hanumantha Rao death || Celebrities pay tribute - TV9,TV9 Telugu,551702,1602,273,340,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Madhuban Murli LIVE - 22/2/2018 (Thursday 7.00am to 8.00am IST),Madhuban Murli Brahma Kumaris,4641,185,15,5,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Made for Each Other I S2 EP-34 I Scaring task with the Spirits I Mazhavil Manorama,Mazhavil Manorama,464869,1893,729,970,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nenjam Marappathillai - 21st to 23rd February  2018  Promo,Vijay Television,621774,2444,219,286,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அவசர அவசரமாக மருத்துவமனையில் சேர்க்கப்பட்ட விஷால்  | Actor Vishal admitted at hospital,Connecting,703394,0,0,262,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Haye Mera Dil Kaise Dunga Ladki Ka Bill | SahibNoor Singh,SahibNoor Singh,152901,15373,354,919,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Journey Of A Joke feat. Rahul Subramanian,Abish Mathew,40988,1944,40,125,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Haye Mera Dil Kaise Dunga Ladki Ka Bill | SahibNoor Singh,SahibNoor Singh,314317,20975,594,1296,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Haye Mera Dil Kaise Dunga Ladki Ka Bill | SahibNoor Singh,SahibNoor Singh,361075,22009,649,1294,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Samsung Galaxy S9 hands-on,The Verge,643051,7736,490,1637,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,శ్రీదేవి పోస్టుమార్టం రిపోర్ట్ లో ఏముంది? | Sridevi Post-Mortem Report,OmFut,459216,800,527,54,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#சின்னதம்பி | 26th February - 2nd March  2018  Promo,Vijay Television,378354,1324,122,122,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,శ్రీదేవి పోస్టుమార్టం రిపోర్ట్ లో ఏముంది? | Sridevi Post-Mortem Report,OmFut,459216,800,527,54,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அம்மா வேண்டும் ஸ்ரீதேவி மூத்த மகள் கதறல் காப்பற்றிய நண்பர்கள் sridevi daughter Jhanvi at funeral,Connecting,472040,1282,326,53,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#சின்னதம்பி | 26th February - 2nd March  2018  Promo,Vijay Television,454944,1447,145,134,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அம்மா வேண்டும் ஸ்ரீதேவி மூத்த மகள் கதறல் காப்பற்றிய நண்பர்கள் sridevi daughter Jhanvi at funeral,Connecting,472040,1282,326,53,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sridevi funeral के बाद Arjun Kapoor उठाएंगे Jhanvi kapoor & Khusi की जिम्मेदारी भूले सारे गिले शिकवे,Dekho Dekho,71388,260,47,15,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அம்மா வேண்டும் ஸ்ரீதேவி மூத்த மகள் கதறல் காப்பற்றிய நண்பர்கள் sridevi daughter Jhanvi at funeral,Connecting,692886,1629,471,77,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,SRIDEVI FUNERAL TRUCK - FIRST VIDEO | Live Updates | श्रीदेवी की अंतिम यात्रा,Bollywood Spy,118177,207,34,9,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sridevi funeral के बाद Arjun Kapoor उठाएंगे Jhanvi kapoor & Khusi की जिम्मेदारी भूले सारे गिले शिकवे,Dekho Dekho,71388,260,47,15,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,அம்மா வேண்டும் ஸ்ரீதேவி மூத்த மகள் கதறல் காப்பற்றிய நண்பர்கள் sridevi daughter Jhanvi at funeral,Connecting,692886,1629,471,77,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,SRIDEVI FUNERAL TRUCK - FIRST VIDEO | Live Updates | श्रीदेवी की अंतिम यात्रा,Bollywood Spy,150789,245,49,18,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ranga Ranga Rangasthalaana Lyrical - Rangasthalam Songs - Ram Charan, Devi Sri Prasad",Lahari Music | T-Series,2260328,117525,4358,7907,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FIRST BENCHERS vs LAST BENCHERS (EXAM PREPARATIONS) || Hyderabad Diaries,Hyderabad Diaries,107810,9679,408,1158,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,வாணி ராணி - VAANI RANI -  Episode 1506 - 2/03/2018,RadaanMedia,372954,1681,615,511,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ranga Ranga Rangasthalaana Lyrical - Rangasthalam Songs - Ram Charan, Devi Sri Prasad",Lahari Music | T-Series,2260328,117525,4358,7907,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FIRST BENCHERS vs LAST BENCHERS (EXAM PREPARATIONS) || Hyderabad Diaries,Hyderabad Diaries,107810,9679,408,1158,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ranga Ranga Rangasthalaana Lyrical - Rangasthalam Songs - Ram Charan, Devi Sri Prasad",Lahari Music | T-Series,3390403,133308,5312,8888,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,લગ્ન પછી ગામડા ની સાસુ માં ની વાતું || Dhaval domadiya,Dhaval Domadiya,372642,7251,517,360,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FIRST BENCHERS vs LAST BENCHERS (EXAM PREPARATIONS) || Hyderabad Diaries,Hyderabad Diaries,166925,11758,568,1319,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Bike Lorry Accident: 2 Vignan Engineering College Students lost live in Accident | hyderabad | 10TV,10TVNewsChannel,25431,83,19,28,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ranga Ranga Rangasthalaana Lyrical - Rangasthalam Songs - Ram Charan, Devi Sri Prasad",Lahari Music | T-Series,4014173,139940,5783,9426,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Weekly Reliv - Taarak Mehta Ka Ooltah Chashmah - 26th Feb to 2nd March 2018 - Episode 2411 to 2415,SAB TV,371168,1715,276,185,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,લગ્ન પછી ગામડા ની સાસુ માં ની વાતું || Dhaval domadiya,Dhaval Domadiya,509527,8333,629,425,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Bike Lorry Accident: 2 Vignan Engineering College Students lost live in Accident | hyderabad | 10TV,10TVNewsChannel,110737,231,47,84,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,FIRST BENCHERS vs LAST BENCHERS (EXAM PREPARATIONS) || Hyderabad Diaries,Hyderabad Diaries,198525,12632,647,1403,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,SSC CHSL 4 MARCH 2018 EXAM ANALYSIS QUESTIONS ASKED,study for civil services,44896,906,57,112,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ranga Ranga Rangasthalaana Lyrical - Rangasthalam Songs - Ram Charan, Devi Sri Prasad",Lahari Music | T-Series,4328477,142972,5968,9659,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Weekly Reliv - Taarak Mehta Ka Ooltah Chashmah - 26th Feb to 2nd March 2018 - Episode 2411 to 2415,SAB TV,442126,1953,336,191,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Most Wanted Abbayi Lyrical || MLA Movie Songs || Nandamuri Kalyanram, Kajal Aggarwal || Mani Sharma",Aditya Music,444418,14709,757,1115,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,લગ્ન પછી ગામડા ની સાસુ માં ની વાતું || Dhaval domadiya,Dhaval Domadiya,563243,8738,688,425,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Mayawati-Akhilesh Vs Yogi Adityanath पर मुस्लिमों की बड़ी राय | Headlines India,Headlines India,277614,2492,737,505,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Bike Lorry Accident: 2 Vignan Engineering College Students lost live in Accident | hyderabad | 10TV,10TVNewsChannel,153212,290,64,96,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ranga Ranga Rangasthalaana Lyrical - Rangasthalam Songs - Ram Charan, Devi Sri Prasad",Lahari Music | T-Series,4694970,145328,6194,9848,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Mayawati-Akhilesh Vs Yogi Adityanath पर मुस्लिमों की बड़ी राय | Headlines India,Headlines India,501088,3397,1043,665,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Most Wanted Abbayi Lyrical || MLA Movie Songs || Nandamuri Kalyanram, Kajal Aggarwal || Mani Sharma",Aditya Music,586639,15780,866,1200,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Oprah Winfrey Searched For Meaning In Trump's Latest Tweet About Her,The Late Show with Stephen Colbert,725931,6549,420,905,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ranga Ranga Rangasthalaana Lyrical - Rangasthalam Songs - Ram Charan, Devi Sri Prasad",Lahari Music | T-Series,4981660,146905,6335,9909,False,CORRUPTED_EXCEL_VIDEO_ID
+#VALUE!,ऐसे झूठ जिनको देख कर आप तुरंत विश्वास कर लेते हो | Everyday myth or lies you still believe,Rahasya,68027,4963,169,477,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Prithviraj Pays Rs 5 Million As Tax For His Lamborghini| Mathrubhumi News,Mathrubhumi News,84067,0,0,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#VALUE!,ऐसे झूठ जिनको देख कर आप तुरंत विश्वास कर लेते हो | Everyday myth or lies you still believe,Rahasya,143872,6914,297,540,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Prithviraj Pays Rs 5 Million As Tax For His Lamborghini| Mathrubhumi News,Mathrubhumi News,182657,0,0,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"9 March, 2018 Prelim Booster News Discussion",only ias,20539,0,0,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jhanvi Kapoor wore the same Sharee to remember Sridevi at the shooting of her Upcoming Film Dhadak,Univrsal Media Pro,80020,228,46,15,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kaali Hummer (Official Video) Maninder Buttar | Happy Raikoti | Sukh Sanghera  | White Hill Music,White Hill Music,1062335,46646,2888,3180,False,CORRUPTED_EXCEL_VIDEO_ID
+#VALUE!,ऐसे झूठ जिनको देख कर आप तुरंत विश्वास कर लेते हो | Everyday myth or lies you still believe,Rahasya,233118,8381,400,624,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Prithviraj Pays Rs 5 Million As Tax For His Lamborghini| Mathrubhumi News,Mathrubhumi News,244341,0,0,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ಉಗಾದಿ ದಿನ ಈ ಒಂದು ಕೆಲಸ ಮಾಡಿದರೆ ಅದೃಷ್ಟ ಹಣ ಯಶಸ್ಸು ಸಿದ್ಧಿಯಾಗುತ್ತದೆ ! | Ugadi Pooja Vidhanam In Kannada,YOYO TV Kannada,81478,423,61,13,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kalyanaparisu - கல்யாணபரிசு - Tamil Serial | Sun TV | Episode 1229 | 10/03/2018,VisionTimeTamil,81031,425,130,51,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,KIRAAK HYDERABADIZ || YOUTUBE FANFEST 2018 || |#YTFF,Kiraak Hyderabadiz,78147,3935,202,313,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kaali Hummer (Official Video) Maninder Buttar | Happy Raikoti | Sukh Sanghera  | White Hill Music,White Hill Music,2588672,66902,4398,6211,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Village News #1 (Clash of Clans),Clash of Clans,503008,34957,1840,3154,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ಉಗಾದಿ ದಿನ ಈ ಒಂದು ಕೆಲಸ ಮಾಡಿದರೆ ಅದೃಷ್ಟ ಹಣ ಯಶಸ್ಸು ಸಿದ್ಧಿಯಾಗುತ್ತದೆ ! | Ugadi Pooja Vidhanam In Kannada,YOYO TV Kannada,105286,482,69,22,False,CORRUPTED_EXCEL_VIDEO_ID
+#VALUE!,ऐसे झूठ जिनको देख कर आप तुरंत विश्वास कर लेते हो | Everyday myth or lies you still believe,Rahasya,258163,8991,430,640,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kaali Hummer (Official Video) Maninder Buttar | Happy Raikoti | Sukh Sanghera  | White Hill Music,White Hill Music,3685669,74881,5456,6515,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Village News #1 (Clash of Clans),Clash of Clans,584218,38106,2091,3029,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kaali Hummer (Official Video) Maninder Buttar | Happy Raikoti | Sukh Sanghera  | White Hill Music,White Hill Music,5090937,81388,6173,6774,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Village News #1 (Clash of Clans),Clash of Clans,639202,39220,2204,3092,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kaali Hummer (Official Video) Maninder Buttar | Happy Raikoti | Sukh Sanghera  | White Hill Music,White Hill Music,5778002,85316,6615,6879,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kaali Hummer (Official Video) Maninder Buttar | Happy Raikoti | Sukh Sanghera  | White Hill Music,White Hill Music,5778002,85316,6615,6879,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,President Ram Nath Kovind Reaches Bhubaneswar,Kanak News,145530,1313,143,52,False,CORRUPTED_EXCEL_VIDEO_ID
+#VALUE!,"FARZAND | Official Teaser | Upcoming Marathi Movie 2018 | Shivaji Maharaj, Chinmay Mandlekar",Rajshri Marathi,111087,3513,65,183,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,President Ram Nath Kovind Reaches Bhubaneswar,Kanak News,179407,1424,163,64,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kuladheivam SUN TV Episode - 875 (19-03-18),THIRU TV,210334,995,181,72,False,CORRUPTED_EXCEL_VIDEO_ID
+#VALUE!,"FARZAND | Official Teaser | Upcoming Marathi Movie 2018 | Shivaji Maharaj, Chinmay Mandlekar",Rajshri Marathi,156320,4299,93,230,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"खुद रोहित ने किया खुलासा,, नाराज़ थे कार्तिक,, बैटिंग से किया इनकार,,, फिर ऐसे मनाया",FLAME MEDIA,512272,3348,357,214,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,9 PM | ETV Telugu News | 19th March 2018,ETV Andhra Pradesh,100855,534,71,61,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Paneer Pakoda Farali |  पनीर पकौड़ा नवरात्रि के लिये । Vrat Wala Paneer Pakora,Nisha Madhulika,92897,2336,106,827,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kuladheivam SUN TV Episode - 875 (19-03-18),THIRU TV,210334,995,181,72,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,HYDERABADI WIFE THUG LIFE || Hyderabad Diaries,Hyderabad Diaries,69825,9684,540,741,False,CORRUPTED_EXCEL_VIDEO_ID
+#VALUE!,"FARZAND | Official Teaser | Upcoming Marathi Movie 2018 | Shivaji Maharaj, Chinmay Mandlekar",Rajshri Marathi,206364,4930,111,252,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,HYDERABADI WIFE THUG LIFE || Hyderabad Diaries,Hyderabad Diaries,105042,12134,679,833,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,SHRIMAD BHAGWAT KATHA  || DAY - 5 || 18 TO 25 MARCH 2018|| || INDORE  ||,Shri Devkinandan Thakur Ji,42821,2576,85,134,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Exciting sight of King cobra being caught from treetop adventurously | Snakemaster | Latest Episode,Kaumudy,144288,1306,131,128,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,આપણી ગામડા ની બાયુ ની પંચાત || dhaval domadiya,Dhaval Domadiya,385253,7623,341,391,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,આપણી ગામડા ની બાયુ ની પંચાત || dhaval domadiya,Dhaval Domadiya,532607,8655,405,416,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,2404872,161505,6757,19639,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Srinivasa Kalyanam - Sri Rama Navami Wishes | Nithiin, Raashi Khanna",Dil Raju,364343,8837,263,233,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,2404872,161505,6757,19639,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Srinivasa Kalyanam - Sri Rama Navami Wishes | Nithiin, Raashi Khanna",Dil Raju,364343,8837,263,233,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,4604275,215906,9522,24383,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pawan Kalyan & Nithiin Funny Conversation | Nithin Making Superb Fun With Pawan Kalyan | Telugu Adda,Telugu Adda,97124,930,94,24,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Srinivasa Kalyanam - Sri Rama Navami Wishes | Nithiin, Raashi Khanna",Dil Raju,481340,10190,334,283,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Current Affairs Live At 7:00 am | 27th March 2018 | करंट अफेयर्स लाइव | All Competitive Exams,Mahendra Guru : Online Videos For Govt. Exams,42797,5016,62,269,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Xiaomi Mi Mix 2S hands-on,The Verge,274441,4452,239,608,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,4604275,215906,9522,24383,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pawan Kalyan & Nithiin Funny Conversation | Nithin Making Superb Fun With Pawan Kalyan | Telugu Adda,Telugu Adda,97124,930,94,24,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,6029382,242903,11522,26513,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pawan Kalyan & Nithiin Funny Conversation | Nithin Making Superb Fun With Pawan Kalyan | Telugu Adda,Telugu Adda,321781,2433,250,103,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Srinivasa Kalyanam - Sri Rama Navami Wishes | Nithiin, Raashi Khanna",Dil Raju,518769,10537,364,283,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Jan Gan Man Ki Baat, Episode 216: NaMo App Controversy and Cobrapost Sting Operation on Media",The Wire,177580,9327,322,1048,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,6029382,242903,11523,26513,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pawan Kalyan & Nithiin Funny Conversation | Nithin Making Superb Fun With Pawan Kalyan | Telugu Adda,Telugu Adda,321781,2433,250,103,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,7169536,260767,12532,27911,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pawan Kalyan & Nithiin Funny Conversation | Nithin Making Superb Fun With Pawan Kalyan | Telugu Adda,Telugu Adda,496316,3485,352,137,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,7169536,260767,12532,27911,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pawan Kalyan & Nithiin Funny Conversation | Nithin Making Superb Fun With Pawan Kalyan | Telugu Adda,Telugu Adda,496316,3485,352,137,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,8165283,274741,13408,28054,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Pawan Kalyan & Nithiin Funny Conversation | Nithin Making Superb Fun With Pawan Kalyan | Telugu Adda,Telugu Adda,587852,3965,393,153,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,8165283,274741,13408,28054,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Soniye Dil Nayi Video Song | Baaghi 2 | Tiger Shroff | Disha Patani | Ankit Tiwari |Shruti Pathak,T-Series,2437182,51989,1800,2080,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,9046302,285799,13988,28750,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Soniye Dil Nayi Video Song | Baaghi 2 | Tiger Shroff | Disha Patani | Ankit Tiwari |Shruti Pathak,T-Series,2437182,51990,1800,2080,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Soniye Dil Nayi Video Song | Baaghi 2 | Tiger Shroff | Disha Patani | Ankit Tiwari |Shruti Pathak,T-Series,4381306,70928,2851,2686,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Rangasthalam Second day box office collections | Rangasthalam 2nd day collections | Sukumar,Telugu Dheera,210437,2374,282,324,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,रुपा करेल का गायकवाडांना त्यांचा वाडा मिळवुन देण्यात मदत|Tuzhat jeev Rangala|31st March 2018|Update,NIROM मराठी,49227,170,23,15,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BEWAFA TU - GURI  (Full Song) Satti Dhillon | Latest Punjabi Sad Song 2018 | Geet MP3,Geet MP3,9710375,293285,14398,29210,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,477786,45546,1336,2869,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The truth behind TV anchor Radhika's suicide - TV9,TV9 Telugu,160431,0,0,131,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,477786,45547,1335,2869,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The truth behind TV anchor Radhika's suicide - TV9,TV9 Telugu,160461,0,0,131,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,823116,60521,2070,3381,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The truth behind TV anchor Radhika's suicide - TV9,TV9 Telugu,441345,0,0,224,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Comedy Scenes from Chhote Sarkar (HD) - Govinda | Shilpa Shetty | Kader Khan - 90's Bollywood Movie,Shemaroo,649098,2149,512,135,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,823116,60521,2070,3381,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The truth behind TV anchor Radhika's suicide - TV9,TV9 Telugu,441345,0,0,224,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Comedy Scenes from Chhote Sarkar (HD) - Govinda | Shilpa Shetty | Kader Khan - 90's Bollywood Movie,Shemaroo,649098,2149,512,135,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Comedy Scenes from Chhote Sarkar (HD) - Govinda | Shilpa Shetty | Kader Khan - 90's Bollywood Movie,Shemaroo,1261612,3691,943,321,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,966406,65863,2383,3678,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The truth behind TV anchor Radhika's suicide - TV9,TV9 Telugu,537497,0,0,228,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Ishq Subhan Allah - इश्क़ सुभान अल्लाह - Episode 16  - April 04, 2018 - Preview",zeetv,363210,1231,122,71,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dwayne Johnson Wants to Marry Frances McDormand,TheEllenShow,1542228,20255,1199,1342,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Comedy Scenes from Chhote Sarkar (HD) - Govinda | Shilpa Shetty | Kader Khan - 90's Bollywood Movie,Shemaroo,1261612,3691,943,321,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,966406,65863,2383,3678,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The truth behind TV anchor Radhika's suicide - TV9,TV9 Telugu,537497,0,0,228,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Johnny English Strikes Again - Official Trailer (HD) - Coming Soon,Universal Pictures,3358449,132792,1473,9050,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Comedy Scenes from Chhote Sarkar (HD) - Govinda | Shilpa Shetty | Kader Khan - 90's Bollywood Movie,Shemaroo,1597862,4500,1191,396,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,1049051,68242,2521,3725,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,പ്രിയ അവതാരിക രാധിക ആത്മഹത്യ ചെയ്തു ഞെട്ടലോടെ സീരിയൽ താരങ്ങൾ | Radhika,First Show,106940,0,0,25,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Johnny English Strikes Again - Official Trailer (HD) - Coming Soon,Universal Pictures,3358449,132793,1473,9050,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Comedy Scenes from Chhote Sarkar (HD) - Govinda | Shilpa Shetty | Kader Khan - 90's Bollywood Movie,Shemaroo,1597862,4500,1191,396,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Johnny English Strikes Again - Official Trailer (HD) - Coming Soon,Universal Pictures,5427688,181584,2279,11786,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,It Happened In Hong Kong | Episode 4 | Aahana Kumra | Amol Parashar | Viu India,Viu India,218600,5158,180,470,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Comedy Scenes from Chhote Sarkar (HD) - Govinda | Shilpa Shetty | Kader Khan - 90's Bollywood Movie,Shemaroo,1864721,5133,1378,418,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Son Of Abish is back!,Abish Mathew,25733,1463,30,215,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,The Tolet - an Exact scenario,Jump Cuts,1098623,69697,2587,3746,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,പ്രിയ അവതാരിക രാധിക ആത്മഹത്യ ചെയ്തു ഞെട്ടലോടെ സീരിയൽ താരങ്ങൾ | Radhika,First Show,156208,0,0,22,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Johnny English Strikes Again - Official Trailer (HD) - Coming Soon,Universal Pictures,5427688,181584,2279,11786,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,It Happened In Hong Kong | Episode 4 | Aahana Kumra | Amol Parashar | Viu India,Viu India,218600,5158,180,470,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jodi Teri Meri | Official Video | Jassi Gill | Desi Crew | Latest Song 2018 | Speed Records,Speed Records,11798481,273551,10227,11345,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kona Venkat Forced Me For His Desire: Sri Reddy | #PTM,Mahaa News,1143194,3052,1295,1502,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Go Back Modi Troll | Buddies Entertainment | #GoBackModi #WeWantCMB,Buddies Entertainment,156646,6612,239,238,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jodi Teri Meri | Official Video | Jassi Gill | Desi Crew | Latest Song 2018 | Speed Records,Speed Records,11798481,273551,10227,11345,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kona Venkat Forced Me For His Desire: Sri Reddy | #PTM,Mahaa News,1143194,3052,1295,1502,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Go Back Modi Troll | Buddies Entertainment | #GoBackModi #WeWantCMB,Buddies Entertainment,156646,6612,239,238,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Go Back Modi Troll | Buddies Entertainment | #GoBackModi #WeWantCMB,Buddies Entertainment,209309,8025,333,320,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jodi Teri Meri | Official Video | Jassi Gill | Desi Crew | Latest Song 2018 | Speed Records,Speed Records,12718252,284748,10857,11861,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kona Venkat Forced Me For His Desire: Sri Reddy | #PTM,Mahaa News,1172792,3096,1320,1502,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആസിഫയെ ഏറ്റവും മൃഗീയവായി പീഡിപ്പിച്ച ദീപക്കിന്റെ ഭാവി വധുവിന്റെ പ്രതികരണം വൻ വിവാദത്തിലേക്ക് | Asifa,First Show,185660,1993,201,628,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Go Back Modi Troll | Buddies Entertainment | #GoBackModi #WeWantCMB,Buddies Entertainment,253729,8844,384,372,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Jodi Teri Meri | Official Video | Jassi Gill | Desi Crew | Latest Song 2018 | Speed Records,Speed Records,13889618,296571,11485,12287,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആസിഫയെ ഏറ്റവും മൃഗീയവായി പീഡിപ്പിച്ച ദീപക്കിന്റെ ഭാവി വധുവിന്റെ പ്രതികരണം വൻ വിവാദത്തിലേക്ക് | Asifa,First Show,185660,1993,201,628,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആസിഫയെ ഏറ്റവും മൃഗീയവായി പീഡിപ്പിച്ച ദീപക്കിന്റെ ഭാവി വധുവിന്റെ പ്രതികരണം വൻ വിവാദത്തിലേക്ക് | Asifa,First Show,383515,3125,374,966,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആസിഫയെ ഏറ്റവും മൃഗീയവായി പീഡിപ്പിച്ച ദീപക്കിന്റെ ഭാവി വധുവിന്റെ പ്രതികരണം വൻ വിവാദത്തിലേക്ക് | Asifa,First Show,383515,3125,374,966,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ആസിഫയെ ഏറ്റവും മൃഗീയവായി പീഡിപ്പിച്ച ദീപക്കിന്റെ ഭാവി വധുവിന്റെ പ്രതികരണം വൻ വിവാദത്തിലേക്ക് | Asifa,First Show,511913,4024,513,1134,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Kalyana Veedu | Tamil Serial | Episode 02 | 17/04/18 |Sun Tv |Thiru Tv,THIRU TV,184716,1210,198,90,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Seetha | Flowers | Ep# 315,Flowers TV,143422,475,132,86,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,CSK VS KXIP Super Sixes Challenge - VIVO IPL,Sports Blast,3667636,13168,3255,75,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Taxiwaala Official Teaser | Vijay Devarakonda | Priyanka Jawalkar | Zee Cinemalu | #TaxiwaalaTeaser,Zee Cinemalu,227954,2974,199,115,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Andrew Lancaster treats us to some HILARIOUS impressions! | Auditions | BGT 2018,Britain's Got Talent,733540,10342,486,0,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#SRK Leaks - No Virgin Actresses In Indian Film Industry | Exclusive,Nettv4u,230365,1635,255,156,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#SRK Leaks - No Virgin Actresses In Indian Film Industry | Exclusive,Nettv4u,372093,2229,388,227,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ఐదు రౌండ్లు ...  ఓపిక లేదు మొత్తం పడిపోయాయి - Latest Telugu Movie Scenes,Niharika Movies,99121,303,50,9,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ఐదు రౌండ్లు ...  ఓపిక లేదు మొత్తం పడిపోయాయి - Latest Telugu Movie Scenes,Niharika Movies,283383,590,206,22,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Bithiri Sathi As Bank Officer | Sathi On Bank Probationary Officer Jobs | Teenmaar News | V6 News,V6 News Telugu,273337,2048,199,280,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#SRK Leaks - No Virgin Actresses In Indian Film Industry | Exclusive,Nettv4u,432700,2456,439,210,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Uncle Malayalam Movie Review by Sudhish Payyanur | Monsoon Media,Monsoon Media,103328,3180,201,467,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Baal Veer - बाल वीर - Episode 941 - 27th  April, 2018",Sony PAL,79257,270,55,24,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,4725683,60559,833,2736,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Extra Jabardasth | 04th May 2018 | Extra Jabardasth Latest Promo | Rashmi,Sudigali Sudheer",mallemalatv,793773,5867,334,294,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Baal Veer - बाल वीर - Episode 941 - 27th  April, 2018",Sony PAL,377399,763,237,56,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Uncle Malayalam Movie Review by Sudhish Payyanur | Monsoon Media,Monsoon Media,149174,3785,252,531,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,4725683,60560,833,2736,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Extra Jabardasth | 04th May 2018 | Extra Jabardasth Latest Promo | Rashmi,Sudigali Sudheer",mallemalatv,793773,5867,334,294,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,7417473,126870,2047,4315,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Extra Jabardasth | 04th May 2018 | Extra Jabardasth Latest Promo | Rashmi,Sudigali Sudheer",mallemalatv,1324050,7445,488,415,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,7417473,126870,2047,4315,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Extra Jabardasth | 04th May 2018 | Extra Jabardasth Latest Promo | Rashmi,Sudigali Sudheer",mallemalatv,1324050,7445,488,415,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,12373807,150780,2540,5031,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Extra Jabardasth | 04th May 2018 | Extra Jabardasth Latest Promo | Rashmi,Sudigali Sudheer",mallemalatv,1592592,8378,600,440,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Where Were Ant-Man and the Wasp? | New Trailer Tomorrow,Marvel Entertainment,709569,36120,217,3464,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,12373807,150780,2540,5031,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,14029404,181777,2900,5656,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,14029404,181777,2900,5656,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,வாணி ராணி - VAANI RANI -  Episode 1557 - 2/5/2018,RadaanMedia,387189,2240,440,279,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ਜਾਣੋ ਕਿਉਂ ਰੂਬੇਲਾ ਦੇ ਟੀਕੇ ਕਾਰਨ ਇਹ ਬੱਚੇ ਹੋਏ ਬੇਹੋਸ਼...,Daily Post Punjabi,35414,165,36,20,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Snapchat Story - Bilal Saeed ft. Romee Khan,Desi Music Factory,14491925,208977,3168,5906,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,வாணி ராணி - VAANI RANI -  Episode 1557 - 2/5/2018,RadaanMedia,387189,2240,440,279,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,SSC CGL 2018 Notification (Short Notice),CGL APTITUDE PATHSHALA,16298,795,43,200,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,SSC CGL 2018 Notification (Short Notice),CGL APTITUDE PATHSHALA,41323,1063,80,265,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Lagira Zhala Jee - Episode 321 - May 05, 2018 - Best Scene",Ditto TV,283581,936,105,31,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"All in One Super Entertainer Promo | 8th May 2018 | Dhee 10,Jabardasth,Extra Jabardasth, Cash",mallemalatv,432893,2472,332,213,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"All in One Super Entertainer Promo | 8th May 2018 | Dhee 10,Jabardasth,Extra Jabardasth, Cash",mallemalatv,432893,2472,332,213,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Made for each other season 2 I S2 Grand Finale Part - 01 I Mazhavil Manorama,Mazhavil Manorama,800065,4640,704,1351,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Delhi,Haryana से गुजरा तूफान, मौसम विभाग ने Kashmir,Himachal,Uttarakhand को किया सतर्क |",ABP NEWS HINDI,463566,1973,349,161,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"All in One Super Entertainer Promo | 8th May 2018 | Dhee 10,Jabardasth,Extra Jabardasth, Cash",mallemalatv,886136,3716,597,304,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Ishq Mein Marjawan - 7th May 2018 - इश्क़ में मरजावाँ,Colors TV,201340,866,82,37,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Made for each other season 2 I S2 Grand Finale Part - 01 I Mazhavil Manorama,Mazhavil Manorama,800065,4640,704,1351,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Delhi,Haryana से गुजरा तूफान, मौसम विभाग ने Kashmir,Himachal,Uttarakhand को किया सतर्क |",ABP NEWS HINDI,463566,1973,349,161,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"All in One Super Entertainer Promo | 8th May 2018 | Dhee 10,Jabardasth,Extra Jabardasth, Cash",mallemalatv,886136,3716,597,304,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Ishq Mein Marjawan - 7th May 2018 - इश्क़ में मरजावाँ,Colors TV,201340,866,82,37,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Delhi,Haryana से गुजरा तूफान, मौसम विभाग ने Kashmir,Himachal,Uttarakhand को किया सतर्क |",ABP NEWS HINDI,685747,2570,497,200,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"All in One Super Entertainer Promo | 8th May 2018 | Dhee 10,Jabardasth,Extra Jabardasth, Cash",mallemalatv,986126,3934,661,334,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Delhi,Haryana से गुजरा तूफान, मौसम विभाग ने Kashmir,Himachal,Uttarakhand को किया सतर्क |",ABP NEWS HINDI,685747,2570,497,200,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Delhi,Haryana से गुजरा तूफान, मौसम विभाग ने Kashmir,Himachal,Uttarakhand को किया सतर्क |",ABP NEWS HINDI,750195,2701,553,224,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nadigaiyar Thilagam Review | Behindwoods | Maathevan,BehindwoodsTV,68570,1738,107,234,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Jan Gan Man Ki Baat, Episode 240: Clean Ganga Mission and Kashmiri Pandits",The Wire,101890,5670,167,844,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Sandakozhi 2 Official Trailer | Vishal, Keerthi Suresh, Varalaxmi | Yuvanshankar Raja | Lingusamy",Sony Music India,1323107,42069,2674,2320,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nadigaiyar Thilagam Review | Behindwoods | Maathevan,BehindwoodsTV,148424,2775,150,318,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Sandakozhi 2 Official Trailer | Vishal, Keerthi Suresh, Varalaxmi | Yuvanshankar Raja | Lingusamy",Sony Music India,1323107,42069,2674,2320,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Sandakozhi 2 Official Trailer | Vishal, Keerthi Suresh, Varalaxmi | Yuvanshankar Raja | Lingusamy",Sony Music India,1856872,50620,3565,2580,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Sandakozhi 2 Official Trailer | Vishal, Keerthi Suresh, Varalaxmi | Yuvanshankar Raja | Lingusamy",Sony Music India,1856872,50620,3565,2580,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Sandakozhi 2 Official Trailer | Vishal, Keerthi Suresh, Varalaxmi | Yuvanshankar Raja | Lingusamy",Sony Music India,2141128,54682,3967,2741,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Sandakozhi 2 Official Trailer | Vishal, Keerthi Suresh, Varalaxmi | Yuvanshankar Raja | Lingusamy",Sony Music India,2141128,54682,3967,2741,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,2018 Karnataka Election Results With Arnab Goswami #May15WithArnab,Republic World,333692,1316,408,157,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Lagira Zhala Jee - लागिरं झालं जी - Episode 330  - May 14, 2018 - Webisode",zeemarathi,262212,879,177,18,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Saat Bhai Champa - Episode 154  - May 15, 2018 - Preview",zeebangla,167337,580,64,24,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,2018 Karnataka Election Results With Arnab Goswami #May15WithArnab,Republic World,333692,1316,408,157,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"Lagira Zhala Jee - लागिरं झालं जी - Episode 330  - May 14, 2018 - Webisode",zeemarathi,262212,879,177,18,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAHABHARATAM - 10 Trailer | Karna's Entry | Tomorrow @8:00 AM | Don't miss it | Vikram Aditya,Vikram Aditya,123502,2439,202,560,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,MAHABHARATAM - 10 Trailer | Karna's Entry | Tomorrow @8:00 AM | Don't miss it | Vikram Aditya,Vikram Aditya,123502,2439,202,560,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"FilterCopy | Things Vegetarians Are Tired Of Hearing | Ft. Apoorva, Akash, Madhu, Banerjee & Viraj",FilterCopy,987793,40862,1102,1947,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,"FilterCopy | Things Vegetarians Are Tired Of Hearing | Ft. Apoorva, Akash, Madhu, Banerjee & Viraj",FilterCopy,987793,40862,1102,1947,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Congress Releases Sting Tape Of Yeddyurappa's Offer To Congress MLA B C Patil,Public TV | ಪಬ್ಲಿಕ್ ಟಿವಿ,234387,493,187,206,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Did Gemini Ganesan Really Force Savitri To Booze? - TV9,TV9 Trending,16829,36,70,41,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Did Gemini Ganesan Really Force Savitri To Booze? - TV9,TV9 Trending,46589,62,163,76,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Navve Nuvvu Video Song | Officer Movie Songs | Nagarjuna | Myra Sareen | RGV | #NavveNuvvu,RGV,191232,6168,1391,802,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Sala Manna Idehu Aago Kelesava - Part 1| 53 ಸಾವಿರ ಕೋಟಿ ಸಾಲ ಮನ್ನ ಮಾಡ್ತಾರ ಕುಮಾರಸ್ವಾಮಿ ?,Suvarna News | ಸುವರ್ಣ ನ್ಯೂಸ್,163563,481,159,118,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Navve Nuvvu Video Song | Officer Movie Songs | Nagarjuna | Myra Sareen | RGV | #NavveNuvvu,RGV,191232,6168,1391,802,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,मालिका मसाला- चला हवा येऊ द्या- २३ मे २०१८,ZEE 24 TAAS,406369,1864,196,48,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Navve Nuvvu Video Song | Officer Movie Songs | Nagarjuna | Myra Sareen | RGV | #NavveNuvvu,RGV,299219,7260,1775,1004,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,मालिका मसाला- चला हवा येऊ द्या- २३ मे २०१८,ZEE 24 TAAS,406369,1864,196,48,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,मालिका मसाला- चला हवा येऊ द्या- २३ मे २०१८,ZEE 24 TAAS,678813,2447,298,82,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nandini | 23 May 2018 | SunTV,SunTV Tamil,356008,1667,281,249,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Navve Nuvvu Video Song | Officer Movie Songs | Nagarjuna | Myra Sareen | RGV | #NavveNuvvu,RGV,336774,7710,1907,1039,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,मालिका मसाला- चला हवा येऊ द्या- २३ मे २०१८,ZEE 24 TAAS,678813,2447,298,82,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nandini | 23 May 2018 | SunTV,SunTV Tamil,357019,1668,281,249,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,मालिका मसाला- चला हवा येऊ द्या- २३ मे २०१८,ZEE 24 TAAS,823115,2725,347,89,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,BSY calls Siddaramaiah |ಮಾತಿನ ಭರದಲ್ಲಿ ಕುಮಾರಸ್ವಾಮಿ ಬದಲು ಸಿಎಂ ಸಿದ್ಧರಾಮಯ್ಯ ಎಂದ ಬಿಎಸ್ವೈ|as CM,Btv Kannada Ɩ ಬಿಟಿವಿ ಕನ್ನಡ,64793,496,48,45,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,मालिका मसाला- चला हवा येऊ द्या- २३ मे २०१८,ZEE 24 TAAS,823115,2725,347,89,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dil Se Dil Tak - 25th May 2018 - दिल से दिल तक,Colors TV,214216,725,109,65,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,मालिका मसाला- चला हवा येऊ द्या- २३ मे २०१८,ZEE 24 TAAS,888897,2845,373,94,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Funny Gym Scenes | Hyderabadi Comedy | Warangal Diaries,Warangal Diaries,118369,8036,380,1450,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Funny Gym Scenes | Hyderabadi Comedy | Warangal Diaries,Warangal Diaries,118369,8036,380,1450,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Funny Gym Scenes | Hyderabadi Comedy | Warangal Diaries,Warangal Diaries,194340,9740,543,1579,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,ഞെട്ടിക്കുന്ന വെളിപ്പെടുത്തൽ പുറത്ത്|Kevin|kottayam|neenu|Kollam|latest|news|,Entertainment Journalist,41008,42,26,13,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Funny Gym Scenes | Hyderabadi Comedy | Warangal Diaries,Warangal Diaries,194340,9740,543,1579,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Mogalirekulu | 29th May 2018 | Gemini TV,Gemini TV,82687,707,54,56,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Funny Gym Scenes | Hyderabadi Comedy | Warangal Diaries,Warangal Diaries,234166,10503,621,1661,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nenjam Marappathillai | 31st May to 1st June 2018 - Promo,Vijay Television,462232,1147,215,118,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Mango Kheer Recipe  | आम की खीर । Mango Payasam,Nisha Madhulika,179327,4145,209,1069,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nenjam Marappathillai | 31st May to 1st June 2018 - Promo,Vijay Television,462232,1147,215,118,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nenjam Marappathillai | 31st May to 1st June 2018 - Promo,Vijay Television,532711,1287,250,134,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Mango Kheer Recipe  | आम की खीर । Mango Payasam,Nisha Madhulika,201733,4467,230,1108,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Nenjam Marappathillai | 31st May to 1st June 2018 - Promo,Vijay Television,532711,1287,250,134,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Mango Kheer Recipe  | आम की खीर । Mango Payasam,Nisha Madhulika,267032,5042,277,1221,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,பிரபல வாணி ராணி சீரியல் நடிகை விபச்சாரத்தின் போது போலீஸ் அதிரடி கைது ! VAANI RANI | actress sangeeth,Connecting,171807,405,174,58,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,பிரபல வாணி ராணி சீரியல் நடிகை விபச்சாரத்தின் போது போலீஸ் அதிரடி கைது ! VAANI RANI | actress sangeeth,Connecting,171807,405,174,58,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,பிரபல வாணி ராணி சீரியல் நடிகை விபச்சாரத்தின் போது போலீஸ் அதிரடி கைது ! VAANI RANI | actress sangeeth,Connecting,317985,620,278,82,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,பிரபல வாணி ராணி சீரியல் நடிகை விபச்சாரத்தின் போது போலீஸ் அதிரடி கைது ! VAANI RANI | actress sangeeth,Connecting,317985,620,278,82,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,பிரபல வாணி ராணி சீரியல் நடிகை விபச்சாரத்தின் போது போலீஸ் அதிரடி கைது ! VAANI RANI | actress sangeeth,Connecting,403967,733,341,112,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Swathi Chinukulu | 7th June 2018 | Full Episode No 1486 | ETV Telugu,etvteluguindia,129064,556,137,79,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Swathi Chinukulu | 7th June 2018 | Full Episode No 1486 | ETV Telugu,etvteluguindia,129064,556,137,79,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Goolaam | Full Video Song | Odia Musical Short Film | Subhasis | Manoj | Prakruti | Happy | Stitha,Amara Muzik Odia,50769,2234,112,251,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,தனியார் தொலைக்காட்சி நிகழ்ச்சி பங்கேற்பாளர் மீது மனைவி புகார்,Polimer News,162701,1604,92,355,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dhaval Domadiya - Girl Friend VS Best Friend - ગર્લ ફ્રેન્ડ VS બેસ્ટ ફ્રેન્ડ Gujarati Comedy Video -,Studio Sangeeta,222751,4486,238,201,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,रविवार स्पेशल भजन : भगवान तुम्हारी भक्ति में || राकेश काला || Most Popular Satsangi Bhajan,Sonotek Bhakti,159078,860,193,92,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,தனியார் தொலைக்காட்சி நிகழ்ச்சி பங்கேற்பாளர் மீது மனைவி புகார்,Polimer News,204079,1940,127,440,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dhaval Domadiya - Girl Friend VS Best Friend - ગર્લ ફ્રેન્ડ VS બેસ્ટ ફ્રેન્ડ Gujarati Comedy Video -,Studio Sangeeta,234269,4758,245,206,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,தனியார் தொலைக்காட்சி நிகழ்ச்சி பங்கேற்பாளர் மீது மனைவி புகார்,Polimer News,204079,1940,127,440,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,தனியார் தொலைக்காட்சி நிகழ்ச்சி பங்கேற்பாளர் மீது மனைவி புகார்,Polimer News,392872,2755,219,581,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dhaval Domadiya - Girl Friend VS Best Friend - ગર્લ ફ્રેન્ડ VS બેસ્ટ ફ્રેન્ડ Gujarati Comedy Video -,Studio Sangeeta,284132,5310,277,225,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,தனியார் தொலைக்காட்சி நிகழ்ச்சி பங்கேற்பாளர் மீது மனைவி புகார்,Polimer News,392872,2755,219,581,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#DeepthiSunaina Cheema joke chepthe navvali..Navvandi mari 😂😏  #BiggBossTelugu2 Today at 9:30 PM,Star Maa,675923,4642,908,920,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,தனியார் தொலைக்காட்சி நிகழ்ச்சி பங்கேற்பாளர் மீது மனைவி புகார்,Polimer News,486463,3087,244,678,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#DeepthiSunaina Cheema joke chepthe navvali..Navvandi mari 😂😏  #BiggBossTelugu2 Today at 9:30 PM,Star Maa,675923,4642,908,920,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#DeepthiSunaina Cheema joke chepthe navvali..Navvandi mari 😂😏  #BiggBossTelugu2 Today at 9:30 PM,Star Maa,1014376,5974,1414,1132,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dumbo Official Teaser Trailer,Disney Movie Trailers,4427381,96391,5508,12726,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,#DeepthiSunaina Cheema joke chepthe navvali..Navvandi mari 😂😏  #BiggBossTelugu2 Today at 9:30 PM,Star Maa,1014376,5974,1414,1132,False,CORRUPTED_EXCEL_VIDEO_ID
+#NAME?,Dumbo Official Teaser Trailer,Disney Movie Trailers,4427381,96391,5508,12726,False,CORRUPTED_EXCEL_VIDEO_ID
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,2919347,344509,6816,29131,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,2919347,344513,6816,29131,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,4733057,445944,10306,35394,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,4733057,445947,10306,35394,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,1682462,175181,4182,14250,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,1682462,175183,4182,14250,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,880003,14642,453,2875,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,880003,14642,453,2875,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,521421,34559,1915,5723,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,521421,34559,1915,5723,True,DELETED_OR_REMOVED_VIDEO
+q8v9MvManKE,Earth Day 2018 Google Doodle,googledoodles,349858,40377,1728,4982,True,DELETED_OR_REMOVED_VIDEO

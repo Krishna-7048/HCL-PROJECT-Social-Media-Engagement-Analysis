@@ -1,81 +1,59 @@
 -- ============================================================================
 -- 02_load_and_staging.sql
--- Staging & In-Database Oracle ETL Load Script
--- Handles deduplication, deleted post filtering, NULLIF zero-view protection,
--- and star-schema population from STG_SOCIAL_POSTS_RAW.
+-- Staging & Quarantine ETL SQL for INvideos.csv
 -- ============================================================================
 
-BEGIN EXECUTE IMMEDIATE 'DROP TABLE STG_SOCIAL_POSTS_RAW CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE STG_INVIDEOS_RAW CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
 BEGIN EXECUTE IMMEDIATE 'DROP TABLE QUARANTINE_SOCIAL_POSTS CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
 /
 
-CREATE TABLE STG_SOCIAL_POSTS_RAW (
-    post_id       VARCHAR2(40),
-    channel_id    VARCHAR2(30),
-    channel_name  VARCHAR2(120),
-    domain        VARCHAR2(40),
-    subcategory   VARCHAR2(80),
-    platform      VARCHAR2(50),
-    post_title    VARCHAR2(300),
-    content_type  VARCHAR2(80),
-    published_at  VARCHAR2(40),
-    duration_sec  NUMBER(10),
-    views         NUMBER(14),
-    likes         NUMBER(14),
-    comments      NUMBER(14),
-    shares        NUMBER(14),
-    saves         NUMBER(14),
-    post_status   VARCHAR2(20)
+CREATE TABLE STG_INVIDEOS_RAW (
+    video_id                VARCHAR2(40),
+    trending_date           VARCHAR2(20),
+    title                   VARCHAR2(400),
+    channel_title           VARCHAR2(200),
+    category_id             NUMBER(6),
+    publish_time            VARCHAR2(40),
+    views                   NUMBER(14),
+    likes                   NUMBER(14),
+    dislikes                NUMBER(14),
+    comment_count           NUMBER(14),
+    comments_disabled       VARCHAR2(10),
+    ratings_disabled        VARCHAR2(10),
+    video_error_or_removed  VARCHAR2(10)
 );
 
 CREATE TABLE QUARANTINE_SOCIAL_POSTS (
     post_id            VARCHAR2(40),
-    post_status        VARCHAR2(20),
+    post_title         VARCHAR2(400),
     views              NUMBER(14),
     likes              NUMBER(14),
     dq_failure_reason  VARCHAR2(80),
     quarantined_at     TIMESTAMP(0) DEFAULT SYSTIMESTAMP
 );
 
--- Quarantine deleted, private, negative, or corrupted zero-view posts
-INSERT INTO QUARANTINE_SOCIAL_POSTS (post_id, post_status, views, likes, dq_failure_reason)
+INSERT INTO QUARANTINE_SOCIAL_POSTS (post_id, post_title, views, likes, dq_failure_reason)
 SELECT
-    post_id,
-    post_status,
+    video_id,
+    title,
     views,
     likes,
     CASE
-        WHEN UPPER(TRIM(post_status)) <> 'ACTIVE'
-          OR TRIM(post_title) IN ('[Deleted video]', '[Private video]')
-            THEN 'DELETED_OR_UNAVAILABLE_POST'
-        WHEN views IS NULL OR views < 0 OR NVL(likes,0) < 0 OR NVL(comments,0) < 0 OR NVL(shares,0) < 0
+        WHEN video_id IS NULL OR TRIM(video_id) = '#NAME?'
+            THEN 'CORRUPTED_VIDEO_ID_HASH_NAME'
+        WHEN UPPER(TRIM(video_error_or_removed)) = 'TRUE'
+            THEN 'DELETED_OR_REMOVED_VIDEO'
+        WHEN views IS NULL OR views < 0 OR NVL(likes,0) < 0 OR NVL(dislikes,0) < 0 OR NVL(comment_count,0) < 0
             THEN 'NEGATIVE_OR_NULL_METRIC'
-        WHEN views = 0 AND (NVL(likes,0) + NVL(comments,0) + NVL(shares,0)) > 0
+        WHEN views = 0 AND (NVL(likes,0) + NVL(dislikes,0) + NVL(comment_count,0)) > 0
             THEN 'CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS'
     END AS dq_failure_reason
-FROM STG_SOCIAL_POSTS_RAW
-WHERE UPPER(TRIM(post_status)) <> 'ACTIVE'
-   OR TRIM(post_title) IN ('[Deleted video]', '[Private video]')
-   OR views IS NULL OR views < 0 OR NVL(likes,0) < 0 OR NVL(comments,0) < 0 OR NVL(shares,0) < 0
-   OR (views = 0 AND (NVL(likes,0) + NVL(comments,0) + NVL(shares,0)) > 0);
-
--- Deduplicate and populate Dimension & Fact tables from cleaned staging rows
--- Note: After running python/clean_social_posts.py, SQL*Loader (load_fact.ctl)
--- can load star_schema/*.csv directly into DIM_* and FACT_POST_ENGAGEMENT.
-
-MERGE INTO DIM_CONTENT_TYPE tgt
-USING (
-    SELECT DISTINCT INITCAP(TRIM(content_type)) AS content_type
-    FROM STG_SOCIAL_POSTS_RAW
-    WHERE UPPER(TRIM(post_status)) = 'ACTIVE'
-) src
-ON (tgt.content_type = src.content_type)
-WHEN NOT MATCHED THEN
-    INSERT (content_type_key, content_type)
-    VALUES (
-        (SELECT NVL(MAX(content_type_key), 0) + 1 FROM DIM_CONTENT_TYPE),
-        src.content_type
-    );
+FROM STG_INVIDEOS_RAW
+WHERE video_id IS NULL
+   OR TRIM(video_id) = '#NAME?'
+   OR UPPER(TRIM(video_error_or_removed)) = 'TRUE'
+   OR views IS NULL OR views < 0 OR NVL(likes,0) < 0 OR NVL(dislikes,0) < 0 OR NVL(comment_count,0) < 0
+   OR (views = 0 AND (NVL(likes,0) + NVL(dislikes,0) + NVL(comment_count,0)) > 0);
 
 COMMIT;

@@ -1,9 +1,18 @@
 category_key,domain,subcategory
-1,Entertainment,Comedy & Talk
-2,Entertainment,Film & TV
-3,Entertainment,Music & Live
-4,Sports,Athletics
-5,Sports,Basketball
-6,Sports,Cricket
-7,Sports,Esports
-8,Sports,Football
+1,Entertainment,Comedy
+2,Entertainment,Entertainment
+3,Entertainment,Film & Animation
+4,Entertainment,Movies
+5,Entertainment,Music
+6,Entertainment,Shows
+7,Lifestyle & Creators,Autos & Vehicles
+8,Lifestyle & Creators,Howto & Style
+9,Lifestyle & Creators,People & Blogs
+10,Lifestyle & Creators,Pets & Animals
+11,Lifestyle & Creators,Travel & Events
+12,News & Education,Education
+13,News & Education,News & Politics
+14,News & Education,Nonprofits & Activism
+15,News & Education,Science & Technology
+16,Sports & Gaming,Gaming
+17,Sports & Gaming,Sports

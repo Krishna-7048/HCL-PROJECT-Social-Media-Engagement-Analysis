@@ -1,10 +1,11 @@
 """Python ETL, data-quality cleaning, and feature engineering pipeline
-for the Sports & Entertainment Social Media Engagement Analysis project.
+adapted for the YouTube India Trending dataset (`data/raw/INvideos.csv`).
 
-Reads raw social media post exports, enforces data-quality rules (deduplication,
-deleted post filtering, zero-view safety, timestamp normalization, negative
-metric quarantine), engineers engagement KPIs and viral outlier flags, and
-exports cleaned flat files, star-schema CSVs, and auto-generated DQ/insight reports.
+Reads raw YouTube trending snapshots, enforces strict data-quality rules
+(quarantining Excel `#NAME?` corrupted IDs, `video_error_or_removed` deleted
+videos, duplicate trending-day snapshots, invalid timestamps, negative metrics,
+and zero-view telemetry anomalies), engineers engagement KPIs and IQR viral
+outlier flags, and exports cleaned flat files, star-schema CSVs, and reports.
 """
 
 from __future__ import annotations
@@ -24,31 +25,27 @@ logging.basicConfig(
 )
 logger = logging.getLogger("social_etl")
 
-CANONICAL_CONTENT_TYPES = {
-    "short highlight": "Short Highlight",
-    "shorts": "Short Highlight",
-    "match recap": "Match Recap",
-    "behind the scenes": "Behind the Scenes",
-    "trailer & teaser": "Trailer & Teaser",
-    "live stream replay": "Live Stream Replay",
-    "podcast episode": "Podcast Episode",
+YOUTUBE_CATEGORY_MAP = {
+    1: ("Film & Animation", "Entertainment"),
+    2: ("Autos & Vehicles", "Lifestyle & Creators"),
+    10: ("Music", "Entertainment"),
+    15: ("Pets & Animals", "Lifestyle & Creators"),
+    17: ("Sports", "Sports & Gaming"),
+    19: ("Travel & Events", "Lifestyle & Creators"),
+    20: ("Gaming", "Sports & Gaming"),
+    22: ("People & Blogs", "Lifestyle & Creators"),
+    23: ("Comedy", "Entertainment"),
+    24: ("Entertainment", "Entertainment"),
+    25: ("News & Politics", "News & Education"),
+    26: ("Howto & Style", "Lifestyle & Creators"),
+    27: ("Education", "News & Education"),
+    28: ("Science & Technology", "News & Education"),
+    29: ("Nonprofits & Activism", "News & Education"),
+    30: ("Movies", "Entertainment"),
+    43: ("Shows", "Entertainment"),
 }
 
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-
-
-def parse_mixed_timestamp(series: pd.Series) -> pd.Series:
-    """Parse mixed ISO-8601 and slash/hyphen timestamps into UTC datetimes."""
-    cleaned = series.astype(str).str.strip()
-    parsed = pd.to_datetime(cleaned, format="ISO8601", utc=True, errors="coerce")
-    mask = parsed.isna()
-    for fmt in ("%Y/%m/%d %H:%M", "%m-%d-%Y %H:%M", "%Y-%m-%d %H:%M:%S"):
-        if not mask.any():
-            break
-        fallback = pd.to_datetime(cleaned[mask], format=fmt, utc=True, errors="coerce")
-        parsed.loc[mask] = fallback
-        mask = parsed.isna()
-    return parsed
 
 
 def assign_time_slot(hour: int) -> str:
@@ -63,9 +60,9 @@ def assign_time_slot(hour: int) -> str:
 
 
 def compute_engagement_metrics(df: pd.DataFrame) -> pd.DataFrame:
-    """Compute core engagement metrics with explicit zero-view division safety."""
+    """Compute core YouTube engagement KPIs with explicit zero-view safety."""
     out = df.copy()
-    out["total_engagements"] = out["likes"] + out["comments"] + out["shares"]
+    out["total_engagements"] = out["likes"] + out["dislikes"] + out["comments"]
     out["is_zero_view"] = out["views"] == 0
 
     out["engagement_rate_pct"] = np.where(
@@ -76,20 +73,21 @@ def compute_engagement_metrics(df: pd.DataFrame) -> pd.DataFrame:
 
     out["weighted_engagement_rate_pct"] = np.where(
         out["views"] > 0,
-        ((out["likes"] + 2.0 * out["comments"] + 3.0 * out["shares"]) / out["views"]) * 100.0,
+        ((out["likes"] + out["dislikes"] + 2.5 * out["comments"]) / out["views"]) * 100.0,
         0.0,
     ).round(4)
 
-    out["virality_share_rate_pct"] = np.where(
-        out["views"] > 0,
-        (out["shares"] / out["views"]) * 100.0,
+    rating_total = out["likes"] + out["dislikes"]
+    out["like_ratio_pct"] = np.where(
+        rating_total > 0,
+        (out["likes"] / rating_total) * 100.0,
         0.0,
     ).round(4)
     return out
 
 
 def flag_viral_outliers(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, float]]:
-    """Flag viral outlier posts using extreme IQR fences on positive-view posts."""
+    """Flag viral outlier videos using extreme IQR fences on positive-view rows."""
     out = df.copy()
     pos = out[out["views"] > 0]
 
@@ -200,16 +198,17 @@ def export_star_schema(df_clean: pd.DataFrame, dq_summary: list[dict[str, Any]],
         "datetime_key",
         "post_title",
         "published_at_utc",
-        "duration_sec",
+        "trending_date_iso",
         "views",
         "likes",
+        "dislikes",
         "comments",
-        "shares",
-        "saves",
         "total_engagements",
         "engagement_rate_pct",
         "weighted_engagement_rate_pct",
-        "virality_share_rate_pct",
+        "like_ratio_pct",
+        "comments_disabled",
+        "ratings_disabled",
         "is_zero_view",
         "is_viral_outlier",
         "outlier_reason",
@@ -232,39 +231,58 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
 
     quarantine_parts: list[pd.DataFrame] = []
     dq_summary: list[dict[str, Any]] = [
-        {"stage": "01_raw_input", "row_count": raw_count, "notes": "Total rows ingested from raw CSV"}
+        {"stage": "01_raw_input", "row_count": raw_count, "notes": f"Total rows ingested from {raw_csv.name}"}
     ]
 
-    # Step 1: Deduplicate post_id (keep highest views snapshot)
     df = raw_df.copy()
+    # Normalize INvideos.csv columns to canonical internal names
+    df = df.rename(
+        columns={
+            "video_id": "post_id",
+            "title": "post_title",
+            "channel_title": "channel_name",
+            "publish_time": "published_at",
+            "comment_count": "comments",
+        }
+    )
+
+    # Step 1: Quarantine Excel-corrupted ('#NAME?', '#VALUE!', etc.) video IDs
+    bad_id_mask = df["post_id"].isna() | df["post_id"].astype(str).str.strip().str.startswith("#")
+    bad_id_rows = df[bad_id_mask].copy()
+    if not bad_id_rows.empty:
+        bad_id_rows["dq_failure_reason"] = "CORRUPTED_EXCEL_VIDEO_ID"
+        quarantine_parts.append(bad_id_rows)
+    df = df[~bad_id_mask].copy()
+    dq_summary.append(
+        {"stage": "02_valid_video_ids", "row_count": len(df), "notes": f"Quarantined {len(bad_id_rows)} Excel #NAME?/#VALUE! corrupted IDs"}
+    )
+
+    # Step 2: Quarantine deleted / removed / errored videos
+    removed_mask = df["video_error_or_removed"].astype(bool) | df["post_title"].astype(str).str.strip().isin(
+        ["Deleted video", "[Deleted video]", "Private video", "[Private video]"]
+    )
+    removed_rows = df[removed_mask].copy()
+    if not removed_rows.empty:
+        removed_rows["dq_failure_reason"] = "DELETED_OR_REMOVED_VIDEO"
+        quarantine_parts.append(removed_rows)
+    df = df[~removed_mask].copy()
+    df["post_status"] = "ACTIVE"
+    dq_summary.append(
+        {"stage": "03_active_videos_only", "row_count": len(df), "notes": f"Quarantined {len(removed_rows)} removed/deleted video snapshots"}
+    )
+
+    # Step 3: Deduplicate multi-day trending snapshots by post_id (keep highest-views latest snapshot)
     df["_views_sort"] = pd.to_numeric(df["views"], errors="coerce").fillna(-1)
     df = df.sort_values(["post_id", "_views_sort"], ascending=[True, False])
     dup_mask = df.duplicated(subset=["post_id"], keep="first")
-    dup_rows = df[dup_mask].drop(columns=["_views_sort"]).copy()
-    if not dup_rows.empty:
-        dup_rows["dq_failure_reason"] = "DUPLICATE_POST_ID"
-        quarantine_parts.append(dup_rows)
+    dup_count = int(dup_mask.sum())
     df = df[~dup_mask].drop(columns=["_views_sort"]).copy()
     dq_summary.append(
-        {"stage": "02_deduplicated", "row_count": len(df), "notes": f"Removed {len(dup_rows)} duplicate post_id rows"}
+        {"stage": "04_deduplicated_videos", "row_count": len(df), "notes": f"Collapsed {dup_count:,} repeat trending-day snapshots into unique videos"}
     )
 
-    # Step 2: Filter deleted / private / unavailable posts
-    status_upper = df["post_status"].astype(str).str.strip().str.upper()
-    title_str = df["post_title"].astype(str).str.strip()
-    deleted_mask = (status_upper != "ACTIVE") | title_str.isin(["[Deleted video]", "[Private video]"])
-    deleted_rows = df[deleted_mask].copy()
-    if not deleted_rows.empty:
-        deleted_rows["dq_failure_reason"] = "DELETED_OR_UNAVAILABLE_POST"
-        quarantine_parts.append(deleted_rows)
-    df = df[~deleted_mask].copy()
-    df["post_status"] = "ACTIVE"
-    dq_summary.append(
-        {"stage": "03_active_posts_only", "row_count": len(df), "notes": f"Quarantined {len(deleted_rows)} deleted/private posts"}
-    )
-
-    # Step 3: Normalize & validate timestamps
-    parsed_ts = parse_mixed_timestamp(df["published_at"])
+    # Step 4: Normalize timestamps (publish_time & trending_date YY.DD.MM)
+    parsed_ts = pd.to_datetime(df["published_at"].astype(str).str.strip(), utc=True, errors="coerce")
     bad_ts_mask = parsed_ts.isna()
     bad_ts_rows = df[bad_ts_mask].copy()
     if not bad_ts_rows.empty:
@@ -272,21 +290,20 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
         quarantine_parts.append(bad_ts_rows)
     df = df[~bad_ts_mask].copy()
     df["published_at_utc"] = parsed_ts[~bad_ts_mask]
+
+    parsed_trend = pd.to_datetime(df["trending_date"].astype(str).str.strip(), format="%y.%d.%m", errors="coerce")
+    df["trending_date_iso"] = parsed_trend.dt.strftime("%Y-%m-%d").fillna("UNKNOWN")
     dq_summary.append(
-        {"stage": "04_valid_timestamps", "row_count": len(df), "notes": f"Quarantined {len(bad_ts_rows)} unparseable timestamps"}
+        {"stage": "05_valid_timestamps", "row_count": len(df), "notes": f"Quarantined {len(bad_ts_rows)} unparseable timestamps"}
     )
 
-    # Step 4: Numeric coercion, missing imputation tracking, and negative/corrupted metric quarantine
-    metric_cols = ["duration_sec", "views", "likes", "comments", "shares", "saves"]
-    missing_imputed_counts: dict[str, int] = {}
+    # Step 5: Numeric coercion & negative/corrupted metric quarantine
+    metric_cols = ["views", "likes", "dislikes", "comments"]
     for col in metric_cols:
         df[col] = pd.to_numeric(df[col], errors="coerce")
-        na_cnt = int(df[col].isna().sum())
-        missing_imputed_counts[col] = na_cnt
         if col != "views":
             df[col] = df[col].fillna(0)
 
-    # Quarantine null views or negative values
     neg_or_null_mask = df["views"].isna() | (df[metric_cols] < 0).any(axis=1)
     neg_rows = df[neg_or_null_mask].copy()
     if not neg_rows.empty:
@@ -294,8 +311,7 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
         quarantine_parts.append(neg_rows)
     df = df[~neg_or_null_mask].copy()
 
-    # Quarantine physically impossible telemetry: views == 0 yet engagements > 0
-    corrupt_zero_mask = (df["views"] == 0) & ((df["likes"] + df["comments"] + df["shares"]) > 0)
+    corrupt_zero_mask = (df["views"] == 0) & ((df["likes"] + df["dislikes"] + df["comments"]) > 0)
     corrupt_zero_rows = df[corrupt_zero_mask].copy()
     if not corrupt_zero_rows.empty:
         corrupt_zero_rows["dq_failure_reason"] = "CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS"
@@ -307,28 +323,35 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
 
     dq_summary.append(
         {
-            "stage": "05_valid_metrics",
+            "stage": "06_valid_metrics",
             "row_count": len(df),
             "notes": f"Quarantined {len(neg_rows)} negative/null and {len(corrupt_zero_rows)} corrupted zero-view rows",
         }
     )
 
-    # Step 5: Standardize categorical text & engineer temporal features
-    df["content_type_raw"] = df["content_type"].astype(str)
-    normalized_ct = df["content_type_raw"].str.strip().str.lower()
-    df["content_type"] = normalized_ct.map(CANONICAL_CONTENT_TYPES).fillna(df["content_type_raw"].str.strip().str.title())
-    standardized_ct_count = int((df["content_type_raw"] != df["content_type"]).sum())
+    # Step 6: Map YouTube Category IDs -> Content Type & Domain, engineer temporal features
+    df["category_id"] = pd.to_numeric(df["category_id"], errors="coerce").fillna(-1).astype(int)
+    df["content_type"] = df["category_id"].map(lambda c: YOUTUBE_CATEGORY_MAP.get(c, ("Other", "Lifestyle & Creators"))[0])
+    df["domain"] = df["category_id"].map(lambda c: YOUTUBE_CATEGORY_MAP.get(c, ("Other", "Lifestyle & Creators"))[1])
+    df["subcategory"] = df["content_type"]
+    df["platform"] = "YouTube (India Trending)"
 
-    for col in ["channel_id", "channel_name", "domain", "subcategory", "platform", "post_title"]:
-        df[col] = df[col].astype(str).str.strip()
+    df["channel_name"] = df["channel_name"].astype(str).str.strip()
+    df["post_title"] = df["post_title"].astype(str).str.strip()
+    # Deterministic channel_id slug from channel_name
+    ch_codes = df["channel_name"].astype("category").cat.codes + 1
+    df["channel_id"] = ch_codes.map(lambda c: f"CH_IN_{c:04d}")
+
+    df["comments_disabled"] = df["comments_disabled"].astype(bool)
+    df["ratings_disabled"] = df["ratings_disabled"].astype(bool)
 
     ts = df["published_at_utc"]
     df["published_date"] = ts.dt.strftime("%Y-%m-%d")
     df["year"] = ts.dt.year.astype(int)
     df["quarter"] = ts.dt.quarter.astype(int)
     df["month_num"] = ts.dt.month.astype(int)
-    df["month_name"] = ts.dt.strftime("%b")
-    df["day_of_week_num"] = ts.dt.dayofweek.astype(int)  # 0=Mon .. 6=Sun
+    df["month_name"] = ts.dt.strftime("%Y-%m")
+    df["day_of_week_num"] = ts.dt.dayofweek.astype(int)
     df["day_of_week_name"] = df["day_of_week_num"].map(lambda d: DAY_NAMES[d])
     df["hour_of_day"] = ts.dt.hour.astype(int)
     df["time_slot"] = df["hour_of_day"].map(assign_time_slot)
@@ -336,23 +359,22 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
     df["datetime_key"] = ts.dt.strftime("%Y%m%d%H").astype("int64")
     df["published_at_utc"] = ts.dt.strftime("%Y-%m-%d %H:%M:%S")
 
-    # Step 6: Engagement KPIs & viral outlier detection
+    # Step 7: Engagement KPIs & viral outlier detection
     df = compute_engagement_metrics(df)
     df, thresholds = flag_viral_outliers(df)
-    df = df.drop(columns=["content_type_raw"])
 
     dq_summary.append(
         {
-            "stage": "06_final_analytical_ready",
+            "stage": "07_final_analytical_ready",
             "row_count": len(df),
             "notes": (
-                f"Active valid posts ({int(df['is_zero_view'].sum())} valid zero-view, "
-                f"{int(df['is_viral_outlier'].sum())} viral outliers)"
+                f"Unique valid videos ({int(df['is_zero_view'].sum())} zero-view, "
+                f"{int(df['is_viral_outlier'].sum())} viral outliers, "
+                f"{int(df['ratings_disabled'].sum())} ratings-disabled)"
             ),
         }
     )
 
-    # Export cleaned & quarantined datasets
     cleaned_csv = clean_dir / "social_posts_cleaned.csv"
     quarantine_csv = clean_dir / "social_posts_quarantine.csv"
     df.sort_values("post_id").to_csv(cleaned_csv, index=False)
@@ -360,12 +382,13 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
     if quarantine_parts:
         q_df = pd.concat(quarantine_parts, ignore_index=True)
     else:
-        q_df = pd.DataFrame(columns=list(raw_df.columns) + ["dq_failure_reason"])
-    q_df.to_csv(quarantine_csv, index=False)
+        q_df = pd.DataFrame(columns=["post_id", "post_title", "views", "likes", "dq_failure_reason"])
+    q_export_cols = [c for c in ["post_id", "post_title", "channel_name", "views", "likes", "dislikes", "comments", "video_error_or_removed", "dq_failure_reason"] if c in q_df.columns]
+    q_df[q_export_cols].to_csv(quarantine_csv, index=False)
 
     export_star_schema(df, dq_summary, clean_dir / "star_schema")
 
-    # Aggregate verified insights
+    # Aggregated Insights
     active_pos = df[df["views"] > 0]
     by_day_hour = (
         active_pos.groupby(["day_of_week_num", "day_of_week_name", "hour_of_day"], as_index=False)
@@ -405,18 +428,20 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
 
     non_outlier = df[~df["is_viral_outlier"]]
     summary = {
+        "source_file": raw_csv.name,
         "raw_rows": raw_count,
         "cleaned_rows": len(df),
         "quarantined_rows": len(q_df),
-        "duplicates_removed": len(dup_rows),
-        "deleted_or_private_quarantined": len(deleted_rows),
+        "corrupted_hash_name_ids": len(bad_id_rows),
+        "deleted_or_removed_quarantined": len(removed_rows),
+        "duplicate_snapshots_collapsed": dup_count,
         "invalid_timestamps_quarantined": len(bad_ts_rows),
         "negative_or_null_quarantined": len(neg_rows),
         "corrupted_zero_view_quarantined": len(corrupt_zero_rows),
         "valid_zero_view_posts": int(df["is_zero_view"].sum()),
         "viral_outlier_posts": int(df["is_viral_outlier"].sum()),
-        "standardized_content_type_rows": standardized_ct_count,
-        "missing_imputed_counts": missing_imputed_counts,
+        "ratings_disabled_posts": int(df["ratings_disabled"].sum()),
+        "comments_disabled_posts": int(df["comments_disabled"].sum()),
         "outlier_thresholds": thresholds,
         "overall_mean_er_pct": round(float(df["engagement_rate_pct"].mean()), 4),
         "overall_median_er_pct": round(float(df["engagement_rate_pct"].median()), 4),
@@ -437,9 +462,11 @@ def clean_pipeline(raw_csv: Path, clean_dir: Path, docs_dir: Path | None = None)
         write_insights_summary(summary, df, by_day, by_hour, by_content, docs_dir / "insights_summary.md")
 
     logger.info(
-        "ETL complete: %d clean rows, %d quarantined rows -> %s",
+        "ETL complete (%s): %d unique clean videos, %d quarantined rows, %d repeat snapshots collapsed -> %s",
+        raw_csv.name,
         len(df),
         len(q_df),
+        dup_count,
         clean_dir,
     )
     return summary
@@ -456,7 +483,7 @@ def write_data_quality_report(
     t = summary["outlier_thresholds"]
 
     lines = [
-        "# Data Quality Report",
+        f"# Data Quality Report — `{summary['source_file']}`",
         "",
         "Generated automatically by `python/clean_social_posts.py`.",
         "",
@@ -466,44 +493,45 @@ def write_data_quality_report(
         "| --- | ---: | --- |",
     ]
     for row in dq_summary:
-        lines.append(f"| `{row['stage']}` | {row['row_count']} | {row['notes']} |")
+        lines.append(f"| `{row['stage']}` | {row['row_count']:,} | {row['notes']} |")
 
     lines.extend(
         [
             "",
-            "## 2. Quarantine Breakdown by Failure Reason",
+            "## 2. Quarantine & Deduplication Breakdown",
             "",
-            "| Quarantine Reason | Count | Handling Policy |",
+            "| Quality Rule | Count | Handling Policy |",
             "| --- | ---: | --- |",
-            f"| `DUPLICATE_POST_ID` | {reason_counts.get('DUPLICATE_POST_ID', 0)} | Deduplicated keeping highest-views snapshot |",
-            f"| `DELETED_OR_UNAVAILABLE_POST` | {reason_counts.get('DELETED_OR_UNAVAILABLE_POST', 0)} | Excluded from active KPIs; stored in quarantine |",
-            f"| `INVALID_PUBLISHED_AT_TIMESTAMP` | {reason_counts.get('INVALID_PUBLISHED_AT_TIMESTAMP', 0)} | Unparseable timestamp quarantined |",
-            f"| `NEGATIVE_OR_NULL_METRIC` | {reason_counts.get('NEGATIVE_OR_NULL_METRIC', 0)} | Negative shares/metrics quarantined |",
-            f"| `CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS` | {reason_counts.get('CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS', 0)} | Zero views with non-zero likes/comments/shares quarantined |",
+            f"| `CORRUPTED_EXCEL_VIDEO_ID` | {reason_counts.get('CORRUPTED_EXCEL_VIDEO_ID', 0)} | Excel-corrupted `#NAME?` / `#VALUE!` IDs quarantined |",
+            f"| `DELETED_OR_REMOVED_VIDEO` | {reason_counts.get('DELETED_OR_REMOVED_VIDEO', 0)} | `video_error_or_removed = True` quarantined |",
+            f"| `DUPLICATE_TRENDING_SNAPSHOTS` | {summary['duplicate_snapshots_collapsed']:,} | Collapsed per `video_id`, keeping highest-views snapshot |",
+            f"| `INVALID_PUBLISHED_AT_TIMESTAMP` | {reason_counts.get('INVALID_PUBLISHED_AT_TIMESTAMP', 0)} | Unparseable timestamps quarantined |",
+            f"| `NEGATIVE_OR_NULL_METRIC` | {reason_counts.get('NEGATIVE_OR_NULL_METRIC', 0)} | Negative/null metrics quarantined |",
+            f"| `CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS` | {reason_counts.get('CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS', 0)} | Zero views with non-zero engagements quarantined |",
             "",
-            "## 3. Standardization & Imputation Audit",
+            "## 3. YouTube Feature Flags Retained",
             "",
-            f"- **Content type casing/whitespace standardized**: `{summary['standardized_content_type_rows']}` rows",
-            f"- **Missing `likes` imputed to `0`**: `{summary['missing_imputed_counts'].get('likes', 0)}` rows",
-            f"- **Missing `comments` imputed to `0`**: `{summary['missing_imputed_counts'].get('comments', 0)}` rows",
-            f"- **Valid zero-view active posts retained (ER = 0.0000%)**: `{summary['valid_zero_view_posts']}` rows",
+            f"- **Ratings Disabled (`likes = 0, dislikes = 0`)**: `{summary['ratings_disabled_posts']}` unique videos",
+            f"- **Comments Disabled (`comments = 0`)**: `{summary['comments_disabled_posts']}` unique videos",
+            f"- **Zero-View Active Posts**: `{summary['valid_zero_view_posts']}` rows",
             "",
             "## 4. Viral Outlier Detection Thresholds (IQR Method)",
             "",
             "| Metric | Q1 | Q3 | IQR | Upper Fence | Flagged Outliers |",
             "| --- | ---: | ---: | ---: | ---: | ---: |",
             f"| Views (`Q3 + 3.0 * IQR`) | {t['views_q1']:,.0f} | {t['views_q3']:,.0f} | {t['views_iqr']:,.0f} | {t['views_upper_fence']:,.0f} | — |",
-            f"| Engagement Rate % (`Q3 + 2.5 * IQR`) | {t['er_q1']:.2f}% | {t['er_q3']:.2f}% | {t['er_iqr']:.2f}% | {t['er_upper_fence']:.2f}% | `{summary['viral_outlier_posts']}` total |",
+            f"| Engagement Rate % (`Q3 + 2.5 * IQR`) | {t['er_q1']:.2f}% | {t['er_q3']:.2f}% | {t['er_iqr']:.2f}% | {t['er_upper_fence']:.2f}% | `{summary['viral_outlier_posts']:,}` total |",
             "",
-            "## 5. Quarantined Sample Records",
+            "## 5. Quarantined Sample Records (First 12)",
             "",
-            "| `post_id` | `post_status` | `views` | `likes` | `dq_failure_reason` |",
+            "| `post_id` | `post_title` | `views` | `likes` | `dq_failure_reason` |",
             "| --- | --- | ---: | ---: | --- |",
         ]
     )
     for _, r in q_df.head(12).iterrows():
+        title = str(r.get("post_title", ""))[:45].replace("|", "/")
         lines.append(
-            f"| `{r['post_id']}` | `{r['post_status']}` | {r['views']} | {r['likes']} | `{r['dq_failure_reason']}` |"
+            f"| `{r['post_id']}` | {title} | {int(r['views']):,} | {int(r['likes']):,} | `{r['dq_failure_reason']}` |"
         )
 
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -533,68 +561,68 @@ def write_insights_summary(
     )
 
     lines = [
-        "# Executive Insights Summary — Sports & Entertainment Social Media",
+        f"# Executive Insights Summary — YouTube India Trending (`{summary['source_file']}`)",
         "",
-        "## 1. Headline KPIs (Cleaned Dataset)",
+        "## 1. Headline KPIs (Cleaned Unique Videos)",
         "",
-        f"- **Active Valid Posts Analyzed**: `{summary['cleaned_rows']:,}` (from `{summary['raw_rows']:,}` raw rows; `{summary['quarantined_rows']}` quarantined)",
+        f"- **Unique Active Videos Analyzed**: `{summary['cleaned_rows']:,}` (from `{summary['raw_rows']:,}` raw trending snapshots; `{summary['duplicate_snapshots_collapsed']:,}` repeat trending rows collapsed, `{summary['quarantined_rows']}` defective rows quarantined)",
         f"- **Overall Mean Engagement Rate**: `{summary['overall_mean_er_pct']:.2f}%` (Median: `{summary['overall_median_er_pct']:.2f}%`)",
-        f"- **Outlier-Excluded Mean Engagement Rate**: `{summary['non_outlier_mean_er_pct']:.2f}%` (isolating `{summary['viral_outlier_posts']}` viral outliers)",
+        f"- **Outlier-Excluded Mean Engagement Rate**: `{summary['non_outlier_mean_er_pct']:.2f}%` (isolating `{summary['viral_outlier_posts']:,}` viral outliers)",
         f"- **Portfolio Volume-Weighted Engagement Rate** (`SUM(Engagements) / SUM(Views)`): `{summary['portfolio_weighted_er_pct']:.2f}%`",
         "",
         "## 2. Best Posting Day & Hour",
         "",
-        f"- **Best Single Posting Day**: **{best_day['day_of_week_name']}** (`{best_day['avg_er_pct']:.2f}%` mean ER, `{best_day['median_er_pct']:.2f}%` median ER across `{int(best_day['post_count'])}` posts)",
-        f"- **Best Single Posting Hour (UTC)**: **{int(best_hr['hour_of_day']):02d}:00 UTC** (`{best_hr['avg_er_pct']:.2f}%` mean ER, `{best_hr['median_er_pct']:.2f}%` median ER across `{int(best_hr['post_count'])}` posts)",
-        f"- **Best Day × Hour Combination**: **{best_slot['day_of_week_name']} at {int(best_slot['hour_of_day']):02d}:00 UTC** (`{best_slot['avg_er_pct']:.2f}%` mean ER across `{int(best_slot['post_count'])}` posts)",
+        f"- **Best Single Posting Day**: **{best_day['day_of_week_name']}** (`{best_day['avg_er_pct']:.2f}%` mean ER, `{best_day['median_er_pct']:.2f}%` median ER across `{int(best_day['post_count']):,}` videos)",
+        f"- **Best Single Posting Hour (UTC)**: **{int(best_hr['hour_of_day']):02d}:00 UTC** (`{best_hr['avg_er_pct']:.2f}%` mean ER, `{best_hr['median_er_pct']:.2f}%` median ER across `{int(best_hr['post_count']):,}` videos)",
+        f"- **Best Day × Hour Combination**: **{best_slot['day_of_week_name']} at {int(best_slot['hour_of_day']):02d}:00 UTC** (`{best_slot['avg_er_pct']:.2f}%` mean ER across `{int(best_slot['post_count']):,}` videos)",
         "",
         "### Day-of-Week Performance",
         "",
-        "| Day | Posts | Mean ER (%) | Median ER (%) |",
+        "| Day | Videos | Mean ER (%) | Median ER (%) |",
         "| --- | ---: | ---: | ---: |",
     ]
     for _, r in by_day.iterrows():
         lines.append(
-            f"| {r['day_of_week_name']} | {int(r['post_count'])} | {r['avg_er_pct']:.2f}% | {r['median_er_pct']:.2f}% |"
+            f"| {r['day_of_week_name']} | {int(r['post_count']):,} | {r['avg_er_pct']:.2f}% | {r['median_er_pct']:.2f}% |"
         )
 
     lines.extend(
         [
             "",
-            "## 3. Top Content Types Ranked (by Mean Engagement Rate)",
+            "## 3. Top Content Categories Ranked (by Mean Engagement Rate)",
             "",
-            "| Rank | Content Type | Posts | Total Views | Mean ER (%) | Median ER (%) | Weighted ER (%) | Viral Outliers |",
+            "| Rank | Category | Videos | Total Views | Mean ER (%) | Median ER (%) | Weighted ER (%) | Viral Outliers |",
             "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
     for _, r in by_content.iterrows():
         lines.append(
-            f"| {int(r['rank_by_avg_er'])} | {r['content_type']} | {int(r['post_count'])} | {int(r['total_views']):,} | "
-            f"{r['avg_er_pct']:.2f}% | {r['median_er_pct']:.2f}% | {r['weighted_avg_er_pct']:.2f}% | {int(r['viral_posts'])} |"
+            f"| {int(r['rank_by_avg_er'])} | {r['content_type']} | {int(r['post_count']):,} | {int(r['total_views']):,} | "
+            f"{r['avg_er_pct']:.2f}% | {r['median_er_pct']:.2f}% | {r['weighted_avg_er_pct']:.2f}% | {int(r['viral_posts']):,} |"
         )
 
     lines.extend(
         [
             "",
-            "## 4. Sports vs Entertainment Domain Comparison",
+            "## 4. Domain Comparison",
             "",
-            "| Domain | Posts | Total Views | Mean ER (%) | Median ER (%) |",
+            "| Domain | Videos | Total Views | Mean ER (%) | Median ER (%) |",
             "| --- | ---: | ---: | ---: | ---: |",
         ]
     )
     for _, r in by_domain.iterrows():
         lines.append(
-            f"| {r['domain']} | {int(r['posts'])} | {int(r['total_views']):,} | {r['avg_er_pct']:.2f}% | {r['median_er_pct']:.2f}% |"
+            f"| {r['domain']} | {int(r['posts']):,} | {int(r['total_views']):,} | {r['avg_er_pct']:.2f}% | {r['median_er_pct']:.2f}% |"
         )
 
     lines.extend(
         [
             "",
-            "## 5. Strategic Recommendations",
+            "## 5. Key Takeaways",
             "",
-            f"1. **Prioritize `{by_content.iloc[0]['content_type']}` & `{by_content.iloc[1]['content_type']}`**: Highest engagement efficiency (`{by_content.iloc[0]['avg_er_pct']:.2f}%` and `{by_content.iloc[1]['avg_er_pct']:.2f}%` mean ER).",
-            f"2. **Schedule tentpole drops on {best_day['day_of_week_name']} evenings ({int(best_hr['hour_of_day']):02d}:00 UTC)**: Weekend + prime-time slots deliver significantly stronger engagement intensity than weekday mornings.",
-            "3. **Report Median alongside Mean ER**: Viral mega-hits skew mean engagement rates; Power BI slicers include an explicit Viral Outlier toggle so editorial teams can evaluate baseline performance cleanly.",
+            f"1. **Highest-Engagement Category**: `{by_content.iloc[0]['content_type']}` leads at `{by_content.iloc[0]['avg_er_pct']:.2f}%` mean ER (followed by `{by_content.iloc[1]['content_type']}` at `{by_content.iloc[1]['avg_er_pct']:.2f}%`).",
+            f"2. **Peak Publishing Window**: `{best_day['day_of_week_name']}` and `{int(best_hr['hour_of_day']):02d}:00 UTC` deliver the strongest average interaction efficiency.",
+            "3. **Outlier & Disabled-Feature Transparency**: Isolating viral outliers and flagging `ratings_disabled` / `comments_disabled` videos prevents baseline averages from being skewed.",
         ]
     )
 
@@ -602,8 +630,8 @@ def write_insights_summary(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Clean social media posts dataset and export star schema.")
-    parser.add_argument("--input", default="data/raw/social_posts_raw.csv", help="Path to raw CSV")
+    parser = argparse.ArgumentParser(description="Clean YouTube INvideos.csv dataset and export star schema.")
+    parser.add_argument("--input", default="data/raw/INvideos.csv", help="Path to raw CSV")
     parser.add_argument("--output-dir", default="data/cleaned", help="Directory for cleaned CSVs & star schema")
     parser.add_argument("--docs-dir", default="docs", help="Directory for generated DQ & insights markdown reports")
     args = parser.parse_args()
