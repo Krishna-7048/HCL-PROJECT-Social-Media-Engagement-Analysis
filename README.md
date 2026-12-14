@@ -1,6 +1,6 @@
-# Social Media Engagement Analysis — YouTube India Trending (`INvideos.csv`)
+# HCL Project: Social Media Engagement Analysis — YouTube India Trending (`INvideos.csv`)
 
-An industry-grade data analytics project combining **Python ETL & Data Quality Auditing**, **Oracle SQL Star-Schema Modeling**, **Power BI Semantic Modeling**, a **Stage & Stadium Editorial Dashboard** (`Control Room` & `Ink & Paper` themes), and **Automated 10-Video Live Verification** built on **37,352** YouTube India Trending snapshots (`data/raw/INvideos.csv`).
+An end-to-end data analytics project (**HCL Project — Social Media Engagement Analysis**) combining **Python ETL & Data Quality Auditing**, **Oracle SQL Star-Schema Modeling**, **Power BI Semantic Modeling**, a **Stage & Stadium Editorial Dashboard** (`Control Room` & `Ink & Paper` themes), and **Automated 10-Video Live Verification** built on **37,352** YouTube India Trending snapshots (`data/raw/INvideos.csv`).
 
 ![Walkthrough Preview](demo/walkthrough_preview.gif)
 
@@ -58,3 +58,52 @@ python -m unittest discover -s tests -v
 # 5. Launch live Stage & Stadium dashboard (or open dashboard/interactive_dashboard.html)
 python -m streamlit run dashboard/app.py --server.port 8501
 ```
+
+---
+
+## Repository Structure
+
+```text
+├── dashboard/
+│   ├── app.py                            # Live Streamlit dashboard (Control Room & Ink & Paper themes)
+│   ├── build_html_dashboard.py           # Standalone HTML dashboard builder
+│   └── interactive_dashboard.html        # Portable single-file HTML dashboard
+├── data/
+│   ├── raw/INvideos.csv                  # Excluded from Git (>50 MB); place local raw CSV here
+│   └── cleaned/
+│       ├── social_posts_cleaned.csv      # 16,304 deduplicated active videos
+│       ├── social_posts_quarantine.csv   # 529 quarantined records with failure reasons
+│       ├── etl_metrics_summary.json      # Verified summary metrics & rankings
+│       ├── benchmark_10_posts.json       # Deterministic 10-video audit IDs
+│       └── star_schema/                  # fact_post_engagement & 4 dimension CSVs + audit log
+├── demo/
+│   ├── generate_demo_walkthrough.py      # Generates walkthrough_preview.gif
+│   └── walkthrough_preview.gif           # 4-slide visual walkthrough
+├── docs/
+│   ├── problem_statement_and_kpis.md     # Problem statement, KPI formulas & edge-case rules
+│   ├── data_quality_report.md            # Stage reconciliation & quarantine breakdown
+│   ├── insights_summary.md               # Category, domain, and posting-time findings
+│   ├── live_verification_report.md       # 10-video audit & SQL parity proof
+│   ├── star_schema_er_diagram.md         # Kimball Star Schema Mermaid ER diagram
+│   ├── powerbi_dashboard_guide.md        # Power BI Desktop import & DAX guide
+│   └── demo_video_script.md              # 2m 30s walkthrough narration script
+├── powerbi/
+│   ├── SocialMediaEngagement.pbip        # Power BI Project scaffolding
+│   ├── dax_measures.dax                  # Production DAX measures
+│   └── power_query_m_scripts.pq          # Power Query M star-schema loader
+├── python/
+│   ├── clean_social_posts.py             # End-to-end ETL, outlier flagging & report generator
+│   ├── verify_10_posts.py                # SQLite star-schema replica & 10-video audit
+│   └── social_media_cleaning_analysis.ipynb
+├── sql/oracle/
+│   ├── 01_ddl_star_schema.sql            # Oracle 19c+ DDL & indexes
+│   ├── 02_load_and_staging.sql           # Staging & quarantine tables
+│   ├── 03_engagement_queries.sql         # Core analytical queries
+│   ├── 04_analytical_views.sql           # Power BI ready views
+│   ├── 05_test_cases.sql                 # Oracle SQL verification suite
+│   └── load_fact.ctl                     # SQL*Loader control file
+├── tests/
+│   └── test_engagement_pipeline.py       # Automated unit & integration test suite (5 tests)
+└── requirements.txt
+```
+
