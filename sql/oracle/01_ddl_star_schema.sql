@@ -1,0 +1,98 @@
+-- ============================================================================
+-- 01_ddl_star_schema.sql
+-- Oracle Database 19c+ Star Schema DDL
+-- Project: Social Media Engagement Analysis (Sports & Entertainment)
+-- ============================================================================
+
+-- Drop existing tables cleanly (idempotent re-run)
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE FACT_POST_ENGAGEMENT CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE DIM_CHANNEL CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE DIM_CATEGORY CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE DIM_CONTENT_TYPE CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE DIM_DATETIME CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+/
+BEGIN EXECUTE IMMEDIATE 'DROP TABLE AUDIT_DATA_QUALITY_LOG CASCADE CONSTRAINTS PURGE'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF; END;
+/
+
+-- 1. Dimension: Channel
+CREATE TABLE DIM_CHANNEL (
+    channel_key   NUMBER(10)     PRIMARY KEY,
+    channel_id    VARCHAR2(30)   NOT NULL UNIQUE,
+    channel_name  VARCHAR2(120)  NOT NULL,
+    platform      VARCHAR2(50)   NOT NULL
+);
+
+-- 2. Dimension: Category (Sports vs Entertainment & Subcategory)
+CREATE TABLE DIM_CATEGORY (
+    category_key  NUMBER(10)     PRIMARY KEY,
+    domain        VARCHAR2(40)   NOT NULL,
+    subcategory   VARCHAR2(80)   NOT NULL,
+    CONSTRAINT uq_dim_category UNIQUE (domain, subcategory)
+);
+
+-- 3. Dimension: Content Type
+CREATE TABLE DIM_CONTENT_TYPE (
+    content_type_key  NUMBER(10)    PRIMARY KEY,
+    content_type      VARCHAR2(60)  NOT NULL UNIQUE
+);
+
+-- 4. Dimension: Date & Hour (Grain: YYYYMMDDHH)
+CREATE TABLE DIM_DATETIME (
+    datetime_key      NUMBER(10)    PRIMARY KEY,
+    published_date    DATE          NOT NULL,
+    year              NUMBER(4)     NOT NULL,
+    quarter           NUMBER(1)     NOT NULL CHECK (quarter BETWEEN 1 AND 4),
+    month_num         NUMBER(2)     NOT NULL CHECK (month_num BETWEEN 1 AND 12),
+    month_name        VARCHAR2(10)  NOT NULL,
+    day_of_week_num   NUMBER(1)     NOT NULL CHECK (day_of_week_num BETWEEN 0 AND 6),
+    day_of_week_name  VARCHAR2(12)  NOT NULL,
+    hour_of_day       NUMBER(2)     NOT NULL CHECK (hour_of_day BETWEEN 0 AND 23),
+    time_slot         VARCHAR2(30)  NOT NULL,
+    is_weekend        CHAR(1)       NOT NULL CHECK (is_weekend IN ('Y', 'N'))
+);
+
+-- 5. Fact: Post Engagement (Grain: 1 row per active valid social media post)
+CREATE TABLE FACT_POST_ENGAGEMENT (
+    post_key                      NUMBER(12)     PRIMARY KEY,
+    post_id                       VARCHAR2(40)   NOT NULL UNIQUE,
+    channel_key                   NUMBER(10)     NOT NULL REFERENCES DIM_CHANNEL(channel_key),
+    category_key                  NUMBER(10)     NOT NULL REFERENCES DIM_CATEGORY(category_key),
+    content_type_key              NUMBER(10)     NOT NULL REFERENCES DIM_CONTENT_TYPE(content_type_key),
+    datetime_key                  NUMBER(10)     NOT NULL REFERENCES DIM_DATETIME(datetime_key),
+    post_title                    VARCHAR2(300)  NOT NULL,
+    published_at_utc              TIMESTAMP(0)   NOT NULL,
+    duration_sec                  NUMBER(10)     DEFAULT 0 NOT NULL CHECK (duration_sec >= 0),
+    views                         NUMBER(14)     DEFAULT 0 NOT NULL CHECK (views >= 0),
+    likes                         NUMBER(14)     DEFAULT 0 NOT NULL CHECK (likes >= 0),
+    comments                      NUMBER(14)     DEFAULT 0 NOT NULL CHECK (comments >= 0),
+    shares                        NUMBER(14)     DEFAULT 0 NOT NULL CHECK (shares >= 0),
+    saves                         NUMBER(14)     DEFAULT 0 NOT NULL CHECK (saves >= 0),
+    total_engagements             NUMBER(14)     DEFAULT 0 NOT NULL CHECK (total_engagements >= 0),
+    engagement_rate_pct           NUMBER(10, 4)  DEFAULT 0 NOT NULL CHECK (engagement_rate_pct >= 0),
+    weighted_engagement_rate_pct  NUMBER(10, 4)  DEFAULT 0 NOT NULL CHECK (weighted_engagement_rate_pct >= 0),
+    virality_share_rate_pct       NUMBER(10, 4)  DEFAULT 0 NOT NULL CHECK (virality_share_rate_pct >= 0),
+    is_zero_view                  CHAR(1)        NOT NULL CHECK (is_zero_view IN ('Y', 'N')),
+    is_viral_outlier              CHAR(1)        NOT NULL CHECK (is_viral_outlier IN ('Y', 'N')),
+    outlier_reason                VARCHAR2(60)   NOT NULL,
+    post_status                   VARCHAR2(20)   NOT NULL CHECK (post_status = 'ACTIVE')
+);
+
+-- 6. Audit Table: Data Quality Pipeline Reconciliation
+CREATE TABLE AUDIT_DATA_QUALITY_LOG (
+    dq_log_id   NUMBER(10) GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    stage       VARCHAR2(60)   NOT NULL,
+    row_count   NUMBER(12)     NOT NULL,
+    notes       VARCHAR2(400),
+    logged_at   TIMESTAMP(0)   DEFAULT SYSTIMESTAMP NOT NULL
+);
+
+-- Performance Indexes for Star-Schema Joins & Power BI Slicers
+CREATE INDEX idx_fact_channel_key      ON FACT_POST_ENGAGEMENT (channel_key);
+CREATE INDEX idx_fact_category_key     ON FACT_POST_ENGAGEMENT (category_key);
+CREATE INDEX idx_fact_content_type_key ON FACT_POST_ENGAGEMENT (content_type_key);
+CREATE INDEX idx_fact_datetime_key     ON FACT_POST_ENGAGEMENT (datetime_key);
+CREATE INDEX idx_fact_flags            ON FACT_POST_ENGAGEMENT (is_viral_outlier, is_zero_view);

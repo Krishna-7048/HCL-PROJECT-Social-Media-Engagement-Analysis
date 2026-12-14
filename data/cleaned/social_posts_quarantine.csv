@@ -1,0 +1,10 @@
+post_id,channel_id,channel_name,domain,subcategory,platform,post_title,content_type,published_at,duration_sec,views,likes,comments,shares,saves,post_status,dq_failure_reason,published_at_utc
+POST_00001,CH_SP_01,Gridiron & Pitch Daily,Sports,Football,YouTube,Football Match Recap #1,Match Recap,2025-10-10T11:51:17Z,499,115075.0,5417.0,1211.0,1008.0,807.0,ACTIVE,DUPLICATE_POST_ID,
+POST_00006,CH_SP_02,CourtSide Breakdown,Sports,Basketball,YouTube,Basketball Live Stream Replay #6,Live Stream Replay,2025-10-12T19:59:28Z,4194,31013.0,1815.0,326.0,292.0,124.0,ACTIVE,DUPLICATE_POST_ID,
+POST_00026,CH_EN_01,CinePulse Trailers,Entertainment,Film & TV,YouTube,Film & TV Short Highlight #26,short highlight,2025-12-01T01:44:16Z,58,46944.0,1380.0,206.0,343.0,73.0,ACTIVE,DUPLICATE_POST_ID,
+POST_DEL_001,CH_SP_03,Boundary & Wicket Hub,Sports,Cricket,YouTube Shorts,[Deleted video],Short Highlight,2025-07-12T18:20:00Z,40,12400.0,910.0,85.0,110.0,40.0,DELETED,DELETED_OR_UNAVAILABLE_POST,
+POST_DEL_002,CH_EN_01,CinePulse Trailers,Entertainment,Film & TV,YouTube,Leaked Teaser (Removed by Studio),Trailer & Teaser,2025-06-20T20:00:00Z,95,,,,,,DELETED,DELETED_OR_UNAVAILABLE_POST,
+POST_DEL_003,CH_SP_04,Apex Esports Arena,Sports,Esports,YouTube,Private Scrim VOD,Live Stream Replay,2025-05-03T21:10:00Z,2400,800.0,45.0,5.0,2.0,1.0,PRIVATE,DELETED_OR_UNAVAILABLE_POST,
+POST_00121,CH_SP_03,Boundary & Wicket Hub,Sports,Cricket,YouTube Shorts,Cricket Short Highlight #121,Short Highlight,INVALID_DATE,60,19270.0,930.0,143.0,94.0,95.0,ACTIVE,INVALID_PUBLISHED_AT_TIMESTAMP,
+POST_00089,CH_EN_03,PopCulture Overtime,Entertainment,Comedy & Talk,YouTube,Comedy & Talk Match Recap #89,Match Recap,2025-05-16T12:10:22Z,324,80579.0,4392.0,954.0,-4.0,288.0,ACTIVE,NEGATIVE_OR_NULL_METRIC,2025-05-16 12:10:22+00:00
+POST_ZERO_003,CH_SP_02,CourtSide Breakdown,Sports,Basketball,YouTube,Corrupted Telemetry Zero Views With Likes,Short Highlight,2025-10-11T19:00:00Z,45,0.0,18.0,2.0,1.0,0.0,ACTIVE,CORRUPTED_ZERO_VIEW_WITH_ENGAGEMENTS,2025-10-11 19:00:00+00:00

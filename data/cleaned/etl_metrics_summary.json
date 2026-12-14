@@ -1,0 +1,125 @@
+{
+  "raw_rows": 2392,
+  "cleaned_rows": 2383,
+  "quarantined_rows": 9,
+  "duplicates_removed": 3,
+  "deleted_or_private_quarantined": 3,
+  "invalid_timestamps_quarantined": 1,
+  "negative_or_null_quarantined": 1,
+  "corrupted_zero_view_quarantined": 1,
+  "valid_zero_view_posts": 2,
+  "viral_outlier_posts": 42,
+  "standardized_content_type_rows": 120,
+  "missing_imputed_counts": {
+    "duration_sec": 0,
+    "views": 0,
+    "likes": 1,
+    "comments": 1,
+    "shares": 0,
+    "saves": 0
+  },
+  "outlier_thresholds": {
+    "views_q1": 31552.0,
+    "views_q3": 80978.0,
+    "views_iqr": 49426.0,
+    "views_upper_fence": 229256.0,
+    "er_q1": 3.847,
+    "er_q3": 6.7909,
+    "er_iqr": 2.9439,
+    "er_upper_fence": 14.1506
+  },
+  "overall_mean_er_pct": 5.5003,
+  "overall_median_er_pct": 5.157,
+  "non_outlier_mean_er_pct": 5.4485,
+  "portfolio_weighted_er_pct": 6.4238,
+  "best_day": {
+    "day_of_week_num": 6,
+    "day_of_week_name": "Sunday",
+    "post_count": 354,
+    "avg_er_pct": 6.85776581920904,
+    "median_er_pct": 6.5057
+  },
+  "best_hour": {
+    "hour_of_day": 19.0,
+    "post_count": 89.0,
+    "avg_er_pct": 7.977832584269663,
+    "median_er_pct": 7.621
+  },
+  "best_day_hour_slot": {
+    "day_of_week_num": 4,
+    "day_of_week_name": "Friday",
+    "hour_of_day": 19,
+    "post_count": 7,
+    "avg_er_pct": 10.215442857142857,
+    "median_er_pct": 10.7327,
+    "avg_views": 603938.0
+  },
+  "top_content_types": [
+    {
+      "content_type": "Short Highlight",
+      "post_count": 635,
+      "total_views": 38520847,
+      "total_engagements": 3379503,
+      "avg_er_pct": 7.2341,
+      "median_er_pct": 6.8633,
+      "weighted_avg_er_pct": 9.9418,
+      "viral_posts": 8,
+      "rank_by_avg_er": 1
+    },
+    {
+      "content_type": "Trailer & Teaser",
+      "post_count": 322,
+      "total_views": 39314967,
+      "total_engagements": 2801890,
+      "avg_er_pct": 6.1607,
+      "median_er_pct": 5.792,
+      "weighted_avg_er_pct": 8.3945,
+      "viral_posts": 21,
+      "rank_by_avg_er": 2
+    },
+    {
+      "content_type": "Match Recap",
+      "post_count": 478,
+      "total_views": 41628184,
+      "total_engagements": 2451101,
+      "avg_er_pct": 5.6629,
+      "median_er_pct": 5.4057,
+      "weighted_avg_er_pct": 7.7458,
+      "viral_posts": 13,
+      "rank_by_avg_er": 3
+    },
+    {
+      "content_type": "Behind the Scenes",
+      "post_count": 385,
+      "total_views": 14900908,
+      "total_engagements": 755224,
+      "avg_er_pct": 4.9504,
+      "median_er_pct": 4.6634,
+      "weighted_avg_er_pct": 6.781,
+      "viral_posts": 0,
+      "rank_by_avg_er": 4
+    },
+    {
+      "content_type": "Live Stream Replay",
+      "post_count": 300,
+      "total_views": 19211493,
+      "total_engagements": 747831,
+      "avg_er_pct": 3.8068,
+      "median_er_pct": 3.6341,
+      "weighted_avg_er_pct": 5.1997,
+      "viral_posts": 0,
+      "rank_by_avg_er": 5
+    },
+    {
+      "content_type": "Podcast Episode",
+      "post_count": 263,
+      "total_views": 7706602,
+      "total_engagements": 224940,
+      "avg_er_pct": 2.9469,
+      "median_er_pct": 2.8051,
+      "weighted_avg_er_pct": 4.0283,
+      "viral_posts": 0,
+      "rank_by_avg_er": 6
+    }
+  ]
+}

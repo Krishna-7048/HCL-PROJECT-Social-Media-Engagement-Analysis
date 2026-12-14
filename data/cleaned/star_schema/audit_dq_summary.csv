@@ -1,0 +1,7 @@
+stage,row_count,notes
+01_raw_input,2392,Total rows ingested from raw CSV
+02_deduplicated,2389,Removed 3 duplicate post_id rows
+03_active_posts_only,2386,Quarantined 3 deleted/private posts
+04_valid_timestamps,2385,Quarantined 1 unparseable timestamps
+05_valid_metrics,2383,Quarantined 1 negative/null and 1 corrupted zero-view rows
+06_final_analytical_ready,2383,"Active valid posts (2 valid zero-view, 42 viral outliers)"
