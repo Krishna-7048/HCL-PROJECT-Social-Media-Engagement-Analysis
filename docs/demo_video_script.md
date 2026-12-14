@@ -1,21 +1,21 @@
-# Demo Video Storyboard & Narration Script
+# Demo Video Storyboard & Narration Script (`INvideos.csv`)
 
-> **Preview Asset**: An automated 4-slide visual walkthrough has been rendered to `demo/walkthrough_preview.gif`. Use this script if recording a narrated `.mp4` screen capture (e.g., via OBS Studio or Windows Snipping Tool).
+> **Preview Asset**: An automated 4-slide visual walkthrough has been rendered to `demo/walkthrough_preview.gif`.
 
 ## Runtime Target: 2 Minutes 30 Seconds
 
 ### Scene 1 (0:00–0:30) — Problem Statement & Raw Data Defects
-- **Visual**: Show `README.md` KPI formula and open `data/raw/social_posts_raw.csv` alongside `docs/data_quality_report.md`.
-- **Narration**: *"Sports and entertainment channels publish across Shorts, highlights, trailers, and podcasts—but raw view counts hide engagement quality and uncleaned exports contain deleted posts, duplicate IDs, negative metrics, and zero-view records. Our primary KPI is `(Likes + Comments + Shares) / NULLIF(Views, 0) * 100`."*
+- **Visual**: Show `README.md` KPI formula and open `data/raw/INvideos.csv` alongside `docs/data_quality_report.md`.
+- **Narration**: *"YouTube India Trending exports contain 37,352 snapshots with repeat trending-day rows, 518 Excel-corrupted #NAME? and #VALUE! IDs, 11 removed videos, and disabled ratings flags. Our Engagement Rate formula is `(Likes + Dislikes + Comments) / NULLIF(Views, 0) * 100`."*
 
 ### Scene 2 (0:30–1:05) — Python Cleaning & Quarantine Pipeline
-- **Visual**: Terminal running `python python/clean_social_posts.py` and displaying `data/cleaned/social_posts_quarantine.csv`.
-- **Narration**: *"Running our Python ETL pipeline ingests 2,392 raw rows, deduplicates 3 snapshots, quarantines 3 deleted or private posts, 1 invalid date, 1 negative share anomaly, and 1 corrupted zero-view record, leaving 2,383 validated posts and exporting 5 Kimball star-schema CSVs."*
+- **Visual**: Terminal running `python python/clean_social_posts.py` and showing `data/cleaned/social_posts_quarantine.csv`.
+- **Narration**: *"Our Python ETL pipeline quarantines 529 defective rows, collapses 20,519 repeat trending snapshots into 16,304 unique active videos across 17 YouTube categories, and exports Kimball star-schema CSVs."*
 
-### Scene 3 (1:05–1:40) — Oracle Star Schema & SQL Verification
+### Scene 3 (1:05–1:40) — Oracle Star Schema & 10-Video Verification
 - **Visual**: Show `sql/oracle/01_ddl_star_schema.sql`, `03_engagement_queries.sql`, and run `python python/verify_10_posts.py`.
-- **Narration**: *"In Oracle SQL, we protect against ORA-01476 divide-by-zero errors with `NULLIF(views, 0)` and compute median vs. mean engagement rates using `PERCENTILE_CONT`. Live cross-verification confirms 10 out of 10 sampled posts—including zero-view and mega-viral outliers—match identically across manual calculation, Python ETL, and SQL."*
+- **Narration**: *"Oracle SQL uses `NULLIF(views, 0)` for zero-view safety and `PERCENTILE_CONT` for skew-resistant medians. Live cross-verification confirms 10 out of 10 sampled videos and all 17 categories match identically across Manual Formula, Python ETL, and SQL."*
 
-### Scene 4 (1:40–2:30) — Interactive Dashboard Slicers, Heatmap & Insights
-- **Visual**: Open `dashboard/interactive_dashboard.html` (or `streamlit run dashboard/app.py`), toggle **Exclude Viral Outliers**, filter by **Sports**, inspect the **Day × Hour Heatmap** and **Drill-Down Table**.
-- **Narration**: *"On the interactive dashboard, Short Highlights lead all formats at 7.23% mean engagement rate, followed by Trailers & Teasers at 6.16%. Sunday at 19:00 UTC stands out as the peak posting window at 7.98%, while toggling off the 42 viral outliers shifts baseline mean engagement from 5.50% to 5.45%."*
+### Scene 4 (1:40–2:30) — Stage & Stadium Interactive Dashboard
+- **Visual**: Open `http://localhost:8501` (or `dashboard/interactive_dashboard.html`), switch between **Control Room** (Dark) and **Ink & Paper** (Light) themes, inspect the **Bento Gauge & Domain Duel**, **24-Hour Broadcast Clock**, **Viral Box-Office Ticket Stubs**, and **10-Post Audit**.
+- **Narration**: *"Science & Technology leads efficiency at 10.41% mean ER while Entertainment dominates reach at 4.34 billion views. Friday and 03:00 UTC stand out as the peak engagement window across 11.14 billion total views."*
