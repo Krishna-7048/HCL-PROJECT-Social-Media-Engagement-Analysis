@@ -1,17 +1,19 @@
-"""Sports & Entertainment Broadcast Analytics Dashboard (Streamlit).
+"""STAGE & STADIUM // Sports & Entertainment Editorial Telemetry Dashboard.
 
-Features:
-- Dark Arena / Light Studio dynamic theme switcher
-- Collapsed-by-default sidebar with dynamic inline quick-controls & metric switcher
-- Animated KPI scoreboard, scrolling viral ticker, animated format podium
-- Day x Hour prime-time heatmap, 24h velocity curve, viral spotlight cards,
-  hierarchy drill-down, and live 10-post verification audit
+A unique Swiss-Editorial / F1 Pit-Wall inspired analytics interface featuring:
+- Dual Theme: "Control Room" (Charcoal & Vermilion) & "Ink & Paper" (Warm Broadsheet Light)
+- Collapsed-by-default sidebar + dynamic inline controls & metric switcher
+- Animated SVG Radial Engagement Gauge & Sports-vs-Entertainment Head-to-Head Duel
+- Interactive 24-Hour Radial Broadcast Clock (SVG) + Day x Hour Matrix
+- Bubble Efficiency Quadrant (Views vs ER%) + Ticket-Stub Viral Spotlight Cards
+- Hierarchy Drill-Down & Live 10-Post Formula Audit
 """
 
 from __future__ import annotations
 
 import html
 import json
+import math
 from pathlib import Path
 import altair as alt
 import pandas as pd
@@ -19,8 +21,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="ArenaPulse | Sports & Entertainment Engagement",
-    page_icon="🏆",
+    page_title="STAGE & STADIUM // Social Engagement Telemetry",
+    page_icon="🎬",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -36,61 +38,45 @@ BENCHMARK_IDS = [
 
 THEMES = {
     "Dark": {
-        "app_bg": "radial-gradient(circle at 12% 8%, rgba(0, 229, 255, 0.08), transparent 34%), radial-gradient(circle at 88% 12%, rgba(255, 184, 0, 0.07), transparent 32%), linear-gradient(180deg, #060913 0%, #0A1020 55%, #070B14 100%)",
-        "sidebar_bg": "linear-gradient(180deg, #0B1222 0%, #070B14 100%)",
-        "card_bg": "rgba(15, 23, 42, 0.90)",
-        "card_bg_solid": "#0E1628",
-        "track_bg": "#070B14",
-        "border": "rgba(148, 163, 184, 0.20)",
-        "text": "#F1F5F9",
-        "muted": "#94A3B8",
-        "subtext": "#CBD5E1",
-        "hero_inner": "linear-gradient(135deg, rgba(11, 18, 34, 0.97) 0%, rgba(16, 26, 48, 0.95) 100%)",
-        "hero_title_grad": "linear-gradient(90deg, #FFFFFF 0%, #94E2FF 55%, #FFD76A 100%)",
-        "formula_bg": "rgba(0, 229, 255, 0.08)",
-        "formula_border": "rgba(0, 229, 255, 0.30)",
-        "formula_text": "#BAE6FD",
-        "cyan": "#00E5FF",
-        "sky": "#38BDF8",
-        "mint": "#10E59D",
-        "violet": "#C4B5FD",
-        "gold": "#FFB800",
-        "axis_label": "#CBD5E1",
-        "axis_title": "#94A3B8",
-        "grid": "#1E293B",
-        "hm_stroke": "#070B14",
-        "tab_bg": "rgba(14, 22, 40, 0.72)",
-        "tab_active_bg": "linear-gradient(90deg, rgba(0, 229, 255, 0.18), rgba(124, 58, 237, 0.18))",
-        "tab_active_text": "#FFFFFF",
-        "input_bg": "#0B1222",
+        "name": "Control Room",
+        "app_bg": "#0C0C0E",
+        "sidebar_bg": "#121216",
+        "card_bg": "#16161B",
+        "card_alt": "#1D1D24",
+        "track_bg": "#27272F",
+        "border": "#2E2E38",
+        "shadow": "4px 4px 0px #000000",
+        "text": "#F4F4F5",
+        "muted": "#A1A1AA",
+        "accent": "#FF4D2E",       # Vermilion
+        "secondary": "#22D3EE",    # Pit-Wall Cyan
+        "gold": "#F59E0B",         # Trophy Amber
+        "mint": "#34D399",         # Emerald
+        "axis_label": "#D4D4D8",
+        "axis_title": "#A1A1AA",
+        "grid": "#27272F",
+        "hm_stroke": "#0C0C0E",
+        "input_bg": "#16161B",
     },
     "Light": {
-        "app_bg": "radial-gradient(circle at 10% 8%, rgba(2, 132, 199, 0.08), transparent 34%), radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.07), transparent 30%), linear-gradient(180deg, #F8FAFC 0%, #EEF4FB 55%, #F1F5F9 100%)",
-        "sidebar_bg": "linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%)",
-        "card_bg": "rgba(255, 255, 255, 0.96)",
-        "card_bg_solid": "#FFFFFF",
-        "track_bg": "#E2E8F0",
-        "border": "rgba(15, 23, 42, 0.12)",
-        "text": "#0F172A",
-        "muted": "#475569",
-        "subtext": "#334155",
-        "hero_inner": "linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 245, 249, 0.96) 100%)",
-        "hero_title_grad": "linear-gradient(90deg, #0F172A 0%, #0284C7 55%, #D97706 100%)",
-        "formula_bg": "rgba(2, 132, 199, 0.08)",
-        "formula_border": "rgba(2, 132, 199, 0.25)",
-        "formula_text": "#0369A1",
-        "cyan": "#0284C7",
-        "sky": "#2563EB",
-        "mint": "#059669",
-        "violet": "#7C3AED",
-        "gold": "#D97706",
-        "axis_label": "#334155",
-        "axis_title": "#475569",
-        "grid": "#E2E8F0",
-        "hm_stroke": "#F8FAFC",
-        "tab_bg": "rgba(255, 255, 255, 0.85)",
-        "tab_active_bg": "linear-gradient(90deg, rgba(2, 132, 199, 0.14), rgba(124, 58, 237, 0.12))",
-        "tab_active_text": "#0F172A",
+        "name": "Ink & Paper",
+        "app_bg": "#F6F3EC",       # Warm newsprint cream
+        "sidebar_bg": "#EFEAE0",
+        "card_bg": "#FFFFFF",
+        "card_alt": "#FAF8F3",
+        "track_bg": "#E5E0D5",
+        "border": "#18181B",       # Bold editorial ink border
+        "shadow": "4px 4px 0px #18181B",
+        "text": "#18181B",
+        "muted": "#52525B",
+        "accent": "#E12D12",       # Editorial Vermilion
+        "secondary": "#1D4ED8",    # Court Cobalt
+        "gold": "#B45309",         # Ochre
+        "mint": "#047857",         # Forest Emerald
+        "axis_label": "#18181B",
+        "axis_title": "#3F3F46",
+        "grid": "#E5E0D5",
+        "hm_stroke": "#F6F3EC",
         "input_bg": "#FFFFFF",
     },
 }
@@ -98,209 +84,175 @@ THEMES = {
 
 @st.cache_data
 def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
-    df = pd.read_csv(DATA_PATH)
-    q_df = pd.read_csv(QUARANTINE_PATH)
-    return df, q_df
+    return pd.read_csv(DATA_PATH), pd.read_csv(QUARANTINE_PATH)
 
 
-def inject_global_css(t: dict[str, str], is_dark: bool) -> None:
+def inject_editorial_css(t: dict[str, str], is_dark: bool) -> None:
+    border_w = "1px" if is_dark else "2px"
     st.markdown(
         f"""
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&display=swap');
 
         html, body, [class*="css"] {{
-            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            font-family: 'DM Sans', system-ui, sans-serif;
         }}
         .stApp {{
-            background: {t["app_bg"]};
+            background-color: {t["app_bg"]};
+            background-image: radial-gradient({t["grid"]} 1px, transparent 1px);
+            background-size: 22px 22px;
             color: {t["text"]};
-            transition: background 0.35s ease, color 0.25s ease;
+            transition: background-color 0.3s ease, color 0.25s ease;
         }}
-        header[data-testid="stHeader"] {{
-            background: transparent;
-        }}
+        header[data-testid="stHeader"] {{ background: transparent; }}
         section[data-testid="stSidebar"] {{
             background: {t["sidebar_bg"]};
-            border-right: 1px solid {t["border"]};
-        }}
-        section[data-testid="stSidebar"] * {{
-            color: {t["text"]};
+            border-right: {border_w} solid {t["border"]};
         }}
         .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {{
             color: {t["text"]};
         }}
         div[data-testid="stExpander"] {{
             background: {t["card_bg"]};
-            border: 1px solid {t["border"]};
-            border-radius: 12px;
+            border: {border_w} solid {t["border"]};
+            border-radius: 8px;
+            box-shadow: {t["shadow"]};
         }}
         div[data-baseweb="select"] > div {{
             background-color: {t["input_bg"]} !important;
-            border-color: {t["border"]} !important;
+            border: {border_w} solid {t["border"]} !important;
+            border-radius: 6px !important;
             color: {t["text"]} !important;
         }}
-        /* Animations */
-        @keyframes pulseBeacon {{
-            0%, 100% {{ box-shadow: 0 0 0 0 rgba(16, 229, 157, 0.75); transform: scale(1); }}
-            50% {{ box-shadow: 0 0 0 8px rgba(16, 229, 157, 0); transform: scale(1.15); }}
+
+        @keyframes pulseSquare {{
+            0%, 100% {{ opacity: 1; transform: scale(1); }}
+            50% {{ opacity: 0.45; transform: scale(0.85); }}
         }}
-        @keyframes gradientFlow {{
-            0% {{ background-position: 0% 50%; }}
-            50% {{ background-position: 100% 50%; }}
-            100% {{ background-position: 0% 50%; }}
-        }}
-        @keyframes fadeSlideUp {{
-            from {{ opacity: 0; transform: translateY(14px); }}
+        @keyframes slideIn {{
+            from {{ opacity: 0; transform: translateY(10px); }}
             to {{ opacity: 1; transform: translateY(0); }}
         }}
-        @keyframes tickerMarquee {{
+        @keyframes marqueeRun {{
             0% {{ transform: translateX(0%); }}
             100% {{ transform: translateX(-50%); }}
         }}
-        @keyframes shimmerSweep {{
-            0% {{ transform: translateX(-120%); }}
-            100% {{ transform: translateX(180%); }}
-        }}
 
-        /* Broadcast Hero Header */
-        .hero-shell {{
-            position: relative;
-            border-radius: 16px;
-            padding: 1.5px;
-            background: linear-gradient(120deg, {t["cyan"]}, #7C3AED, {t["gold"]}, {t["cyan"]});
-            background-size: 260% 260%;
-            animation: gradientFlow 8s ease infinite, fadeSlideUp 0.55s ease-out;
+        /* Editorial Masthead */
+        .masthead {{
+            background: {t["card_bg"]};
+            border: {border_w} solid {t["border"]};
+            box-shadow: {t["shadow"]};
+            border-radius: 10px;
+            padding: 16px 22px;
             margin-bottom: 12px;
-            box-shadow: {"0 10px 30px rgba(0,0,0,0.35)" if is_dark else "0 10px 26px rgba(15,23,42,0.08)"};
+            animation: slideIn 0.45s ease-out;
         }}
-        .hero-inner {{
-            background: {t["hero_inner"]};
-            border-radius: 15px;
-            padding: 18px 24px;
+        .masthead-meta {{
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 14px;
-            overflow: hidden;
-            position: relative;
+            gap: 10px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: {t["muted"]} !important;
+            border-bottom: 1px solid {t["border"]};
+            padding-bottom: 8px;
+            margin-bottom: 10px;
         }}
-        .hero-inner::after {{
-            content: "";
-            position: absolute;
-            top: 0; left: 0; width: 45%; height: 100%;
-            background: linear-gradient(90deg, transparent, {"rgba(255,255,255,0.05)" if is_dark else "rgba(255,255,255,0.45)"}, transparent);
-            animation: shimmerSweep 6s ease-in-out infinite;
-            pointer-events: none;
-        }}
-        .live-pill {{
+        .live-chip {{
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 4px 12px;
-            border-radius: 999px;
-            background: {"rgba(16, 229, 157, 0.12)" if is_dark else "rgba(5, 150, 105, 0.10)"};
-            border: 1px solid {"rgba(16, 229, 157, 0.4)" if is_dark else "rgba(5, 150, 105, 0.35)"};
-            color: {t["mint"]} !important;
-            font-size: 0.72rem;
+            gap: 7px;
+            color: {t["accent"]} !important;
             font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 6px;
         }}
-        .live-dot {{
-            width: 8px; height: 8px; border-radius: 50%;
-            background: {t["mint"]};
-            animation: pulseBeacon 1.8s infinite;
+        .live-sq {{
+            width: 8px; height: 8px;
+            background: {t["accent"]};
+            animation: pulseSquare 1.3s infinite;
         }}
-        .hero-title {{
-            font-size: 1.75rem;
+        .masthead-main {{
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 14px;
+        }}
+        .masthead-title {{
+            font-family: 'Syne', sans-serif;
+            font-size: 2.05rem;
             font-weight: 800;
-            letter-spacing: -0.02em;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
             margin: 0;
-            background: {t["hero_title_grad"]};
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: {t["text"]} !important;
         }}
-        .hero-sub {{
+        .masthead-title span {{
+            color: {t["accent"]} !important;
+        }}
+        .masthead-sub {{
+            font-size: 0.88rem;
             color: {t["muted"]} !important;
-            font-size: 0.9rem;
-            margin-top: 3px;
+            margin-top: 5px;
         }}
-        .formula-badge {{
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.76rem;
-            background: {t["formula_bg"]};
-            border: 1px solid {t["formula_border"]};
-            padding: 9px 13px;
-            border-radius: 10px;
-            color: {t["formula_text"]} !important;
+        .formula-stamp {{
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.74rem;
+            padding: 7px 11px;
+            border: 1px dashed {t["accent"]};
+            background: {t["card_alt"]};
+            border-radius: 6px;
+            color: {t["text"]} !important;
         }}
 
-        /* Scrolling Broadcast Ticker */
-        .ticker-wrap {{
+        /* Wire Ticker */
+        .wire-bar {{
             overflow: hidden;
-            background: {t["card_bg"]};
-            border: 1px solid {t["border"]};
-            border-radius: 10px;
-            padding: 8px 0;
-            margin-bottom: 12px;
-            animation: fadeSlideUp 0.65s ease-out;
+            background: {t["accent"]};
+            border: {border_w} solid {t["border"]};
+            border-radius: 6px;
+            padding: 6px 0;
+            margin-bottom: 14px;
         }}
-        .ticker-track {{
+        .wire-track {{
             display: flex;
             width: max-content;
-            animation: tickerMarquee 32s linear infinite;
+            animation: marqueeRun 30s linear infinite;
         }}
-        .ticker-wrap:hover .ticker-track {{
-            animation-play-state: paused;
-        }}
-        .ticker-item {{
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-right: 42px;
-            font-size: 0.82rem;
-            color: {t["text"]} !important;
+        .wire-bar:hover .wire-track {{ animation-play-state: paused; }}
+        .wire-item {{
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #FFFFFF !important;
+            margin-right: 44px;
             white-space: nowrap;
         }}
-        .t-tag {{
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.70rem;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 5px;
-            background: rgba(255, 184, 0, 0.16);
-            color: {t["gold"]} !important;
-        }}
-        .t-tag-cyan {{
-            background: rgba(0, 229, 255, 0.14);
-            color: {t["cyan"]} !important;
-        }}
-        .t-tag-mint {{
-            background: rgba(16, 229, 157, 0.14);
-            color: {t["mint"]} !important;
-        }}
 
-        /* Tabs styling */
+        /* Navigation Tabs */
         .stTabs [data-baseweb="tab-list"] {{
             gap: 8px;
-            background: {t["tab_bg"]};
+            background: {t["card_bg"]};
             padding: 6px;
-            border-radius: 12px;
-            border: 1px solid {t["border"]};
+            border: {border_w} solid {t["border"]};
+            border-radius: 8px;
+            box-shadow: {t["shadow"]};
         }}
         .stTabs [data-baseweb="tab"] {{
-            border-radius: 8px;
+            border-radius: 6px;
             padding: 8px 14px;
-            font-weight: 600;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.80rem;
+            font-weight: 700;
             color: {t["muted"]};
         }}
         .stTabs [aria-selected="true"] {{
-            background: {t["tab_active_bg"]} !important;
-            color: {t["tab_active_text"]} !important;
-            border: 1px solid {t["cyan"]};
+            background: {t["accent"]} !important;
+            color: #FFFFFF !important;
         }}
         </style>
         """,
@@ -308,146 +260,216 @@ def inject_global_css(t: dict[str, str], is_dark: bool) -> None:
     )
 
 
-def render_animated_kpi_strip(
+def render_bento_scoreboard(
     total_posts: int,
     total_views: int,
     mean_er: float,
     median_er: float,
     weighted_er: float,
     viral_cnt: int,
+    sports_er: float,
+    ent_er: float,
+    sports_views: int,
+    ent_views: int,
     t: dict[str, str],
+    is_dark: bool,
 ) -> None:
-    """Render an animated 5-card KPI scoreboard with 60fps count-up numbers."""
-    views_m = total_views / 1_000_000.0
+    """Render an asymmetric Bento Scoreboard with SVG Radial Gauge + Sports vs Entertainment Duel."""
+    bw = "1px" if is_dark else "2px"
+    gauge_pct = min(100.0, (mean_er / 12.0) * 100.0)
+    circumference = 2 * math.pi * 46
+    dash_target = circumference * (1 - gauge_pct / 100.0)
+    total_duel = max(sports_er + ent_er, 0.01)
+    sports_share = round((sports_er / total_duel) * 100.0, 1)
+    ent_share = round(100.0 - sports_share, 1)
+
     html_block = f"""
     <!DOCTYPE html>
     <html>
     <head>
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@500;700&family=IBM+Plex+Mono:wght@600;700&display=swap');
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{ background: transparent; font-family: 'Outfit', system-ui, sans-serif; color: {t["text"]}; overflow: hidden; }}
-        .kpi-grid {{
+        body {{ background: transparent; font-family: 'DM Sans', sans-serif; color: {t["text"]}; overflow: hidden; }}
+        .bento {{
           display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
-          gap: 10px;
-          padding: 4px 2px 8px;
+          grid-template-columns: 1.45fr 1fr;
+          gap: 14px;
+          padding: 4px 6px 8px 2px;
         }}
-        @media (max-width: 620px) {{ .kpi-grid {{ grid-template-columns: repeat(2, 1fr); }} }}
-        .kpi-card {{
+        @media (max-width: 680px) {{ .bento {{ grid-template-columns: 1fr; }} }}
+        .panel {{
           background: {t["card_bg"]};
-          border: 1px solid {t["border"]};
-          border-radius: 12px;
-          padding: 12px 12px;
+          border: {bw} solid {t["border"]};
+          box-shadow: {t["shadow"]};
+          border-radius: 10px;
+          padding: 14px 16px;
+        }}
+        .left-inner {{
+          display: grid;
+          grid-template-columns: 138px 1fr;
+          gap: 14px;
+          align-items: center;
+        }}
+        .gauge-wrap {{
           position: relative;
-          overflow: hidden;
-          opacity: 0;
-          transform: translateY(14px);
-          animation: popIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-          transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+          width: 126px; height: 126px;
+          margin: 0 auto;
         }}
-        .kpi-card:nth-child(1) {{ animation-delay: 0.04s; border-top: 3px solid {t["cyan"]}; }}
-        .kpi-card:nth-child(2) {{ animation-delay: 0.10s; border-top: 3px solid {t["sky"]}; }}
-        .kpi-card:nth-child(3) {{ animation-delay: 0.16s; border-top: 3px solid {t["mint"]}; }}
-        .kpi-card:nth-child(4) {{ animation-delay: 0.22s; border-top: 3px solid {t["violet"]}; }}
-        .kpi-card:nth-child(5) {{ animation-delay: 0.28s; border-top: 3px solid {t["gold"]}; }}
-        .kpi-card:hover {{
-          transform: translateY(-4px);
-          border-color: {t["cyan"]};
-          box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+        .gauge-center {{
+          position: absolute; inset: 0;
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
         }}
-        @keyframes popIn {{ to {{ opacity: 1; transform: translateY(0); }} }}
-        .lbl {{
-          font-size: 0.68rem;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: {t["muted"]};
-          font-weight: 700;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+        .gauge-val {{
+          font-family: 'IBM Plex Mono', monospace;
+          font-size: 1.38rem; font-weight: 700; color: {t["accent"]};
         }}
-        .val {{
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 1.44rem;
-          font-weight: 700;
-          margin: 5px 0 3px;
-          letter-spacing: -0.02em;
+        .gauge-lbl {{
+          font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.07em; color: {t["muted"]}; font-weight: 700;
         }}
-        .sub {{
-          font-size: 0.72rem;
-          color: {t["subtext"]};
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+        .mini-grid {{
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
         }}
-        .c1 {{ color: {t["cyan"]}; }}
-        .c2 {{ color: {t["sky"]}; }}
-        .c3 {{ color: {t["mint"]}; }}
-        .c4 {{ color: {t["violet"]}; }}
-        .c5 {{ color: {t["gold"]}; }}
+        .mini-tile {{
+          background: {t["card_alt"]};
+          border: 1px solid {t["border"]};
+          border-radius: 8px;
+          padding: 8px 10px;
+          transition: transform 0.2s ease;
+        }}
+        .mini-tile:hover {{ transform: translateY(-2px); }}
+        .m-lbl {{ font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: {t["muted"]}; font-weight: 700; }}
+        .m-val {{ font-family: 'IBM Plex Mono', monospace; font-size: 1.12rem; font-weight: 700; margin-top: 2px; }}
+
+        /* Duel Panel */
+        .duel-head {{
+          display: flex; justify-content: space-between; align-items: center;
+          font-family: 'IBM Plex Mono', monospace; font-size: 0.70rem;
+          text-transform: uppercase; letter-spacing: 0.07em; color: {t["muted"]};
+          margin-bottom: 10px;
+        }}
+        .duel-names {{
+          display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;
+        }}
+        .d-side {{ font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 800; }}
+        .d-er {{ font-family: 'IBM Plex Mono', monospace; font-size: 1.18rem; font-weight: 700; }}
+        .duel-track {{
+          display: flex; height: 18px; border-radius: 999px; overflow: hidden;
+          border: 1px solid {t["border"]}; background: {t["track_bg"]}; margin-bottom: 10px;
+        }}
+        .duel-sports {{
+          width: 0%; background: {t["secondary"]};
+          transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }}
+        .duel-ent {{
+          width: 0%; background: {t["accent"]};
+          transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }}
+        .duel-foot {{
+          display: flex; justify-content: space-between;
+          font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: {t["muted"]};
+        }}
       </style>
     </head>
     <body>
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="lbl">Active Posts</div>
-          <div class="val c1" data-target="{total_posts}" data-fmt="int">0</div>
-          <div class="sub">Cleaned &amp; verified</div>
+      <div class="bento">
+        <div class="panel">
+          <div class="left-inner">
+            <div class="gauge-wrap">
+              <svg width="126" height="126" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="{t["track_bg"]}" stroke-width="11" />
+                <circle id="gaugeRing" cx="60" cy="60" r="46" fill="none" stroke="{t["accent"]}" stroke-width="11"
+                        stroke-linecap="round" stroke-dasharray="{circumference:.2f}" stroke-dashoffset="{circumference:.2f}"
+                        transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 1s cubic-bezier(0.22,1,0.36,1);" />
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-val" id="gVal">0.00%</div>
+                <div class="gauge-lbl">Mean ER</div>
+              </div>
+            </div>
+            <div class="mini-grid">
+              <div class="mini-tile">
+                <div class="m-lbl">Active Posts</div>
+                <div class="m-val" style="color:{t["secondary"]}" id="mv1">0</div>
+              </div>
+              <div class="mini-tile">
+                <div class="m-lbl">Total Views</div>
+                <div class="m-val" id="mv2">0</div>
+              </div>
+              <div class="mini-tile">
+                <div class="m-lbl">Median / Wtd ER</div>
+                <div class="m-val" style="color:{t["mint"]}">{median_er:.2f}% / {weighted_er:.2f}%</div>
+              </div>
+              <div class="mini-tile">
+                <div class="m-lbl">Viral Outliers</div>
+                <div class="m-val" style="color:{t["gold"]}" id="mv4">0</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="kpi-card">
-          <div class="lbl">Total Views</div>
-          <div class="val c2" data-target="{views_m:.2f}" data-fmt="millions">0</div>
-          <div class="sub">{total_views:,} views</div>
-        </div>
-        <div class="kpi-card">
-          <div class="lbl">Mean Eng. Rate</div>
-          <div class="val c3" data-target="{mean_er:.2f}" data-fmt="pct">0%</div>
-          <div class="sub">Weighted: {weighted_er:.2f}%</div>
-        </div>
-        <div class="kpi-card">
-          <div class="lbl">Median Eng. Rate</div>
-          <div class="val c4" data-target="{median_er:.2f}" data-fmt="pct">0%</div>
-          <div class="sub">Outlier-robust</div>
-        </div>
-        <div class="kpi-card">
-          <div class="lbl">Viral Outliers</div>
-          <div class="val c5" data-target="{viral_cnt}" data-fmt="int">0</div>
-          <div class="sub">IQR extreme hits</div>
+
+        <div class="panel">
+          <div class="duel-head">
+            <span>⚔️ Head-to-Head Arena Duel</span>
+            <span>ER Share</span>
+          </div>
+          <div class="duel-names">
+            <div>
+              <div class="d-side" style="color:{t["secondary"]}">SPORTS</div>
+              <div class="d-er">{sports_er:.2f}%</div>
+            </div>
+            <div style="text-align:right">
+              <div class="d-side" style="color:{t["accent"]}">ENTERTAINMENT</div>
+              <div class="d-er">{ent_er:.2f}%</div>
+            </div>
+          </div>
+          <div class="duel-track">
+            <div class="duel-sports" id="dSports"></div>
+            <div class="duel-ent" id="dEnt"></div>
+          </div>
+          <div class="duel-foot">
+            <span>{sports_views / 1e6:.1f}M views ({sports_share}%)</span>
+            <span>{ent_views / 1e6:.1f}M views ({ent_share}%)</span>
+          </div>
         </div>
       </div>
+
       <script>
-        const els = document.querySelectorAll('.val[data-target]');
-        const duration = 800;
-        const start = performance.now();
-        function tick(now) {{
-          const t = Math.min(1, (now - start) / duration);
-          const ease = 1 - Math.pow(1 - t, 3);
-          els.forEach(el => {{
-            const target = parseFloat(el.dataset.target);
-            const fmt = el.dataset.fmt;
-            const cur = target * ease;
-            if (fmt === 'int') el.textContent = Math.round(cur).toLocaleString();
-            else if (fmt === 'millions') el.textContent = cur.toFixed(2) + 'M';
-            else if (fmt === 'pct') el.textContent = cur.toFixed(2) + '%';
-          }});
-          if (t < 1) requestAnimationFrame(tick);
+        requestAnimationFrame(() => {{
+          setTimeout(() => {{
+            document.getElementById('gaugeRing').style.strokeDashoffset = '{dash_target:.2f}';
+            document.getElementById('dSports').style.width = '{sports_share}%';
+            document.getElementById('dEnt').style.width = '{ent_share}%';
+          }}, 60);
+        }});
+        const tStart = performance.now(), dur = 800;
+        function anim(now) {{
+          const p = Math.min(1, (now - tStart) / dur), e = 1 - Math.pow(1 - p, 3);
+          document.getElementById('gVal').textContent = ({mean_er:.4f} * e).toFixed(2) + '%';
+          document.getElementById('mv1').textContent = Math.round({total_posts} * e).toLocaleString();
+          document.getElementById('mv2').textContent = ({total_views / 1e6:.4f} * e).toFixed(2) + 'M';
+          document.getElementById('mv4').textContent = Math.round({viral_cnt} * e).toLocaleString();
+          if (p < 1) requestAnimationFrame(anim);
         }}
-        requestAnimationFrame(tick);
+        requestAnimationFrame(anim);
       </script>
     </body>
     </html>
     """
-    components.html(html_block, height=125)
+    components.html(html_block, height=175)
 
 
-def render_animated_format_leaderboard(
+def render_editorial_podium(
     ct_rank: pd.DataFrame,
     metric_col: str,
     metric_suffix: str,
     t: dict[str, str],
+    is_dark: bool,
 ) -> None:
-    """Render an animated podium/bar leaderboard for top content types."""
+    """Render an editorial numbered ranking table with animated fill bars."""
+    bw = "1px" if is_dark else "2px"
     max_val = max(float(ct_rank[metric_col].max()), 0.1)
     rows_payload = []
     for idx, r in enumerate(ct_rank.itertuples(), start=1):
@@ -456,73 +478,65 @@ def render_animated_format_leaderboard(
             {
                 "rank": idx,
                 "name": r.content_type,
-                "val_str": f"{val / 1_000_000:.1f}M" if metric_col == "total_views" else f"{val:.2f}{metric_suffix}",
+                "val_str": f"{val / 1e6:.1f}M" if metric_col == "total_views" else f"{val:.2f}{metric_suffix}",
                 "posts": int(r.posts),
                 "pct_w": round((val / max_val) * 100.0, 1),
             }
         )
     data_json = json.dumps(rows_payload)
-    height = max(295, 52 * len(rows_payload) + 32)
+    height = max(310, 52 * len(rows_payload) + 34)
     html_block = f"""
     <!DOCTYPE html>
     <html>
     <head>
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=JetBrains+Mono:wght@600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700&family=DM+Sans:wght@500;700&family=IBM+Plex+Mono:wght@600;700&display=swap');
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{ background: transparent; font-family: 'Outfit', system-ui, sans-serif; color: {t["text"]}; }}
-        .board {{
+        body {{ background: transparent; font-family: 'DM Sans', sans-serif; color: {t["text"]}; }}
+        .box {{
           background: {t["card_bg"]};
-          border: 1px solid {t["border"]};
-          border-radius: 14px;
+          border: {bw} solid {t["border"]};
+          box-shadow: {t["shadow"]};
+          border-radius: 10px;
           padding: 12px 16px;
         }}
         .row {{ padding: 8px 0; border-bottom: 1px solid {t["border"]}; }}
         .row:last-child {{ border-bottom: none; }}
-        .row-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }}
-        .row-left {{ display: flex; align-items: center; gap: 9px; min-width: 0; }}
-        .badge {{
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 0.72rem; font-weight: 700;
-          width: 28px; height: 22px; flex-shrink: 0;
-          display: grid; place-items: center;
-          border-radius: 6px;
-          background: rgba(148, 163, 184, 0.16);
-          color: {t["subtext"]};
+        .top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }}
+        .left {{ display: flex; align-items: center; gap: 8px; min-width: 0; }}
+        .num {{
+          font-family: 'IBM Plex Mono', monospace; font-size: 0.74rem; font-weight: 700;
+          padding: 2px 7px; border-radius: 4px; background: {t["card_alt"]}; border: 1px solid {t["border"]};
         }}
-        .r1 {{ background: rgba(255, 184, 0, 0.22); color: {t["gold"]}; border: 1px solid {t["gold"]}; }}
-        .r2 {{ background: rgba(0, 229, 255, 0.18); color: {t["cyan"]}; border: 1px solid {t["cyan"]}; }}
-        .r3 {{ background: rgba(16, 229, 157, 0.18); color: {t["mint"]}; border: 1px solid {t["mint"]}; }}
-        .name {{ font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-        .track {{ background: {t["track_bg"]}; height: 10px; width: 100%; border-radius: 999px; overflow: hidden; border: 1px solid {t["border"]}; }}
-        .fill {{
-          height: 100%; width: 0%; border-radius: 999px;
-          background: linear-gradient(90deg, {t["sky"]}, {t["cyan"]}, {t["mint"]});
-          transition: width 0.95s cubic-bezier(0.22, 1, 0.36, 1);
-        }}
-        .stat {{ font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; flex-shrink: 0; color: {t["text"]}; }}
+        .n1 {{ background: {t["accent"]}; color: #fff; border-color: {t["accent"]}; }}
+        .n2 {{ background: {t["secondary"]}; color: #fff; border-color: {t["secondary"]}; }}
+        .n3 {{ background: {t["gold"]}; color: #fff; border-color: {t["gold"]}; }}
+        .name {{ font-weight: 700; font-size: 0.90rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+        .stat {{ font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; flex-shrink: 0; }}
+        .track {{ height: 9px; background: {t["track_bg"]}; border-radius: 4px; overflow: hidden; }}
+        .fill {{ height: 100%; width: 0%; background: linear-gradient(90deg, {t["secondary"]}, {t["accent"]}); transition: width 0.95s cubic-bezier(0.22,1,0.36,1); }}
       </style>
     </head>
     <body>
-      <div class="board" id="board"></div>
+      <div class="box" id="box"></div>
       <script>
         const rows = {data_json};
-        document.getElementById('board').innerHTML = rows.map(r => `
+        document.getElementById('box').innerHTML = rows.map(r => `
           <div class="row">
-            <div class="row-top">
-              <div class="row-left">
-                <div class="badge ${{r.rank <= 3 ? 'r'+r.rank : ''}}">0${{r.rank}}</div>
-                <div class="name">${{r.name}}</div>
+            <div class="top">
+              <div class="left">
+                <span class="num ${{r.rank <= 3 ? 'n'+r.rank : ''}}">0${{r.rank}}</span>
+                <span class="name">${{r.name}}</span>
               </div>
-              <div class="stat">${{r.val_str}} <span style="color:{t["muted"]}">(${{r.posts}} posts)</span></div>
+              <span class="stat">${{r.val_str}} <span style="color:{t["muted"]}">(${{r.posts}})</span></span>
             </div>
             <div class="track"><div class="fill" data-w="${{r.pct_w}}"></div></div>
           </div>
         `).join('');
         requestAnimationFrame(() => {{
           setTimeout(() => {{
-            document.querySelectorAll('.fill').forEach(el => {{ el.style.width = el.dataset.w + '%'; }});
-          }}, 60);
+            document.querySelectorAll('.fill').forEach(el => el.style.width = el.dataset.w + '%');
+          }}, 50);
         }});
       </script>
     </body>
@@ -531,8 +545,98 @@ def render_animated_format_leaderboard(
     components.html(html_block, height=height)
 
 
-def render_viral_spotlight_cards(top_viral_3: pd.DataFrame, t: dict[str, str]) -> None:
-    """Render the Top 3 Viral Spotlight cards inside an isolated iframe so Markdown never mangles HTML."""
+def render_radial_24h_clock(hr_df: pd.DataFrame, t: dict[str, str], is_dark: bool) -> None:
+    """Render a unique animated SVG 24-Hour Broadcast Clock showing peak UTC hours."""
+    bw = "1px" if is_dark else "2px"
+    hr_map = {int(r.hour_of_day): (float(r.mean_er_pct), int(r.posts)) for r in hr_df.itertuples()}
+    max_er = max((v[0] for v in hr_map.values()), default=1.0)
+    peak_hr = max(hr_map.items(), key=lambda kv: kv[1][0])[0] if hr_map else 19
+    peak_er = hr_map.get(peak_hr, (0.0, 0))[0]
+
+    bars_svg = []
+    labels_svg = []
+    cx, cy = 170, 170
+    r_inner = 48
+    r_max = 128
+
+    for h in range(24):
+        er, cnt = hr_map.get(h, (0.0, 0))
+        angle_deg = (h / 24.0) * 360.0 - 90.0
+        rad = math.radians(angle_deg)
+        r_outer = r_inner + (er / max_er) * (r_max - r_inner) if max_er > 0 else r_inner
+        x1 = cx + r_inner * math.cos(rad)
+        y1 = cy + r_inner * math.sin(rad)
+        x2 = cx + r_outer * math.cos(rad)
+        y2 = cy + r_outer * math.sin(rad)
+        stroke_col = t["accent"] if h == peak_hr else (t["gold"] if 18 <= h <= 21 else t["secondary"])
+        bars_svg.append(
+            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+            f'stroke="{stroke_col}" stroke-width="9" stroke-linecap="round">'
+            f'<title>{h:02d}:00 UTC — {er:.2f}% ER ({cnt} posts)</title></line>'
+        )
+        if h % 3 == 0:
+            lx = cx + 146 * math.cos(rad)
+            ly = cy + 146 * math.sin(rad) + 4
+            labels_svg.append(
+                f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" fill="{t["muted"]}" '
+                f'font-size="10" font-family="IBM Plex Mono, monospace" font-weight="700">{h:02d}h</text>'
+            )
+
+    html_block = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=IBM+Plex+Mono:wght@600;700&display=swap');
+        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+        body {{ background: transparent; font-family: 'DM Sans', sans-serif; color: {t["text"]}; }}
+        .wrap {{
+          background: {t["card_bg"]};
+          border: {bw} solid {t["border"]};
+          box-shadow: {t["shadow"]};
+          border-radius: 10px;
+          padding: 12px 16px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-around;
+          gap: 14px;
+        }}
+        .legend {{ font-size: 0.84rem; max-width: 240px; }}
+        .legend-title {{ font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; text-transform: uppercase; color: {t["muted"]}; margin-bottom: 6px; }}
+        .peak {{ font-family: 'IBM Plex Mono', monospace; font-size: 1.55rem; font-weight: 700; color: {t["accent"]}; margin-bottom: 8px; }}
+        .dot-row {{ display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 0.82rem; }}
+        .sw {{ width: 11px; height: 11px; border-radius: 3px; }}
+      </style>
+    </head>
+    <body>
+      <div class="wrap">
+        <svg width="340" height="340" viewBox="0 0 340 340">
+          <circle cx="170" cy="170" r="128" fill="none" stroke="{t["grid"]}" stroke-dasharray="3 4" />
+          <circle cx="170" cy="170" r="88" fill="none" stroke="{t["grid"]}" stroke-dasharray="3 4" />
+          <circle cx="170" cy="170" r="48" fill="none" stroke="{t["border"]}" stroke-width="1.5" />
+          {''.join(bars_svg)}
+          {''.join(labels_svg)}
+          <text x="170" y="166" text-anchor="middle" fill="{t["text"]}" font-size="14" font-family="IBM Plex Mono" font-weight="700">{peak_hr:02d}:00</text>
+          <text x="170" y="182" text-anchor="middle" fill="{t["muted"]}" font-size="9" font-family="IBM Plex Mono">PEAK UTC</text>
+        </svg>
+        <div class="legend">
+          <div class="legend-title">24-Hour Broadcast Clock</div>
+          <div class="peak">{peak_hr:02d}:00 UTC • {peak_er:.2f}%</div>
+          <div class="dot-row"><span class="sw" style="background:{t["accent"]}"></span> Peak Hour ({peak_hr:02d}:00 UTC)</div>
+          <div class="dot-row"><span class="sw" style="background:{t["gold"]}"></span> Evening Prime (18–21 UTC)</div>
+          <div class="dot-row"><span class="sw" style="background:{t["secondary"]}"></span> Standard Hours</div>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+    components.html(html_block, height=375)
+
+
+def render_ticket_spotlight(top_viral_3: pd.DataFrame, t: dict[str, str], is_dark: bool) -> None:
+    """Render Top 3 Viral Hits as perforated Cinema/Match Ticket-Stub cards."""
+    bw = "1px" if is_dark else "2px"
     cards_payload = []
     for idx, (_, vr) in enumerate(top_viral_3.iterrows(), start=1):
         cards_payload.append(
@@ -554,41 +658,38 @@ def render_viral_spotlight_cards(top_viral_3: pd.DataFrame, t: dict[str, str]) -
     <html>
     <head>
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700&family=DM+Sans:wght@500;700&family=IBM+Plex+Mono:wght@600;700&display=swap');
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-        body {{ background: transparent; font-family: 'Outfit', system-ui, sans-serif; color: {t["text"]}; }}
+        body {{ background: transparent; font-family: 'DM Sans', sans-serif; color: {t["text"]}; }}
         .grid {{
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 12px;
-          padding: 4px 2px 10px;
+          padding: 4px 4px 10px 2px;
         }}
         @media (max-width: 540px) {{ .grid {{ grid-template-columns: 1fr; }} }}
-        .card {{
+        .ticket {{
           background: {t["card_bg"]};
-          border: 1px solid {t["gold"]};
-          border-radius: 14px;
+          border: {bw} solid {t["border"]};
+          border-left: 5px solid {t["accent"]};
+          box-shadow: {t["shadow"]};
+          border-radius: 10px;
           padding: 13px 14px;
-          opacity: 0;
-          transform: translateY(12px);
-          animation: cardIn 0.5s ease-out forwards;
-          transition: transform 0.22s ease, box-shadow 0.22s ease;
+          transition: transform 0.2s ease;
         }}
-        .card:nth-child(2) {{ animation-delay: 0.08s; }}
-        .card:nth-child(3) {{ animation-delay: 0.16s; }}
-        .card:hover {{ transform: translateY(-4px); box-shadow: 0 10px 24px rgba(255, 184, 0, 0.16); }}
-        @keyframes cardIn {{ to {{ opacity: 1; transform: translateY(0); }} }}
-        .rank {{
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 0.72rem; font-weight: 700;
-          color: {t["gold"]}; text-transform: uppercase; letter-spacing: 0.05em;
+        .ticket:hover {{ transform: translateY(-4px); }}
+        .stub {{
+          display: flex; justify-content: space-between; align-items: center;
+          font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; font-weight: 700;
+          color: {t["accent"]}; text-transform: uppercase; letter-spacing: 0.05em;
+          border-bottom: 1px dashed {t["border"]}; padding-bottom: 6px; margin-bottom: 8px;
         }}
-        .title {{ font-size: 1rem; font-weight: 700; margin: 7px 0 6px; line-height: 1.3; min-height: 40px; }}
-        .meta {{ font-size: 0.78rem; color: {t["muted"]}; margin-bottom: 10px; }}
+        .title {{ font-weight: 700; font-size: 0.96rem; line-height: 1.28; min-height: 56px; margin-bottom: 6px; }}
+        .meta {{ font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: {t["muted"]}; margin-bottom: 10px; }}
         .stats {{
           display: flex; justify-content: space-between; align-items: center;
-          font-family: 'JetBrains Mono', monospace; font-size: 0.80rem;
-          border-top: 1px solid {t["border"]}; padding-top: 9px;
+          font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem;
+          border-top: 1px dashed {t["border"]}; padding-top: 8px;
         }}
         .er {{ color: {t["mint"]}; font-weight: 700; }}
       </style>
@@ -599,14 +700,14 @@ def render_viral_spotlight_cards(top_viral_3: pd.DataFrame, t: dict[str, str]) -
         const cards = {data_json};
         const esc = s => String(s).replace(/[&<>"']/g, m => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[m]));
         document.getElementById('grid').innerHTML = cards.map(c => `
-          <div class="card">
-            <div class="rank">🏆 Spotlight #${{c.rank}} • ${{esc(c.reason)}}</div>
+          <div class="ticket">
+            <div class="stub"><span>ADMIT // #0${{c.rank}}</span><span>${{esc(c.post_id)}}</span></div>
             <div class="title">${{esc(c.title)}}</div>
-            <div class="meta">${{esc(c.post_id)}} • ${{esc(c.domain)}} / ${{esc(c.content_type)}}</div>
+            <div class="meta">${{esc(c.domain)}} • ${{esc(c.content_type)}}</div>
             <div class="stats">
               <span>👁 ${{c.views}}</span>
               <span>❤️ ${{c.likes}}</span>
-              <span class="er">ER ${{c.er}}</span>
+              <span class="er">${{c.er}}</span>
             </div>
           </div>
         `).join('');
@@ -623,40 +724,36 @@ def main() -> None:
     if "theme_mode" not in st.session_state:
         st.session_state["theme_mode"] = "Dark"
 
-    # Top Dynamic Action Strip (works even with sidebar collapsed!)
-    top_c1, top_c2, top_c3, top_c4 = st.columns([1.15, 1.35, 1.2, 1.2])
-    with top_c1:
+    # Top Dynamic Control Dock (always accessible even when sidebar is collapsed)
+    c1, c2, c3, c4 = st.columns([1.25, 1.35, 1.15, 1.15])
+    with c1:
         theme_choice = st.radio(
-            "Theme Mode",
+            "Editorial Theme",
             options=["Dark", "Light"],
             horizontal=True,
-            format_func=lambda m: "🌙 Dark" if m == "Dark" else "☀️ Light",
+            format_func=lambda m: "🎛️ Control Room" if m == "Dark" else "📰 Ink & Paper",
             key="theme_mode",
         )
     active_theme = theme_choice or "Dark"
     is_dark = active_theme == "Dark"
     t = THEMES[active_theme]
-    inject_global_css(t, is_dark)
+    inject_editorial_css(t, is_dark)
 
-    with top_c2:
+    with c2:
         rank_metric_label = st.selectbox(
             "Dynamic Ranking Metric",
             ["Mean Engagement Rate (%)", "Median Engagement Rate (%)", "Total Views"],
             index=0,
         )
-    with top_c3:
-        quick_domain = st.selectbox("Quick Domain Filter", ["All Domains", "Sports", "Entertainment"], index=0)
-    with top_c4:
-        quick_daypart = st.selectbox(
-            "Quick Time-Slot Filter",
-            ["All Time Slots"] + sorted(df["time_slot"].unique()),
-            index=0,
-        )
+    with c3:
+        quick_domain = st.selectbox("Arena Filter", ["All Domains", "Sports", "Entertainment"], index=0)
+    with c4:
+        quick_daypart = st.selectbox("Broadcast Slot", ["All Time Slots"] + sorted(df["time_slot"].unique()), index=0)
 
-    # Sidebar Broadcast Controls (Collapsed by default; deep slicing when expanded)
+    # Sidebar (Collapsed by default; deep channel/platform controls when expanded)
     with st.sidebar:
-        st.markdown("### 🎛️ Advanced Slicers")
-        st.caption("Collapse or expand anytime — top dynamic controls remain available.")
+        st.markdown("### 🎛️ Pit-Wall Slicers")
+        st.caption("Collapse anytime — main dynamic controls stay pinned at top.")
         platforms = sorted(df["platform"].unique())
         selected_platforms = st.multiselect("Platform", platforms, default=platforms)
 
@@ -667,24 +764,22 @@ def main() -> None:
         selected_channels = st.multiselect("Channel", channels, default=channels)
 
         st.divider()
-        st.markdown("### ⚡ Edge-Case Filters")
         sb_excl_outliers = st.toggle("Sidebar: Exclude Viral Outliers", value=False)
         sb_excl_zero = st.toggle("Sidebar: Exclude Zero-View Posts", value=False)
 
-    # Dynamic Collapsible Quick-Slicer Drawer inside main canvas
-    with st.expander("⚡ Dynamic Quick-Toggles & Edge-Case Controls (Sidebar-Free)", expanded=False):
+    # Collapsible Dynamic Drawer in Main Canvas
+    with st.expander("⚡ Dynamic Quick-Toggles & Thresholds (Sidebar-Free)", expanded=False):
         q1, q2, q3 = st.columns([1.2, 1.2, 2.0])
         with q1:
             inline_excl_outliers = st.toggle("Exclude Viral Outliers", value=False, key="inline_excl_viral")
         with q2:
             inline_excl_zero = st.toggle("Exclude Zero-View Posts", value=False, key="inline_excl_zero")
         with q3:
-            min_views = st.slider("Minimum Views Threshold", min_value=0, max_value=100_000, value=0, step=5_000)
+            min_views = st.slider("Minimum Views Cutoff", min_value=0, max_value=100_000, value=0, step=5_000)
 
     exclude_outliers = sb_excl_outliers or inline_excl_outliers
     exclude_zero_views = sb_excl_zero or inline_excl_zero
 
-    # Apply all filters
     filtered = df[
         df["platform"].isin(selected_platforms)
         & df["content_type"].isin(selected_ctypes)
@@ -700,17 +795,20 @@ def main() -> None:
     if exclude_zero_views:
         filtered = filtered[~filtered["is_zero_view"]]
 
-    # Hero Broadcast Header
+    # Editorial Masthead
     st.markdown(
-        """
-        <div class="hero-shell">
-          <div class="hero-inner">
+        f"""
+        <div class="masthead">
+          <div class="masthead-meta">
+            <span class="live-chip"><span class="live-sq"></span> STAGE &amp; STADIUM // TELEMETRY WIRE</span>
+            <span>EDITION: {html.escape(t["name"].upper())} • 2025 ARCHIVE</span>
+          </div>
+          <div class="masthead-main">
             <div>
-              <div class="live-pill"><span class="live-dot"></span> Live Arena &amp; Studio Telemetry</div>
-              <h1 class="hero-title">Sports &amp; Entertainment Social Engagement</h1>
-              <div class="hero-sub">Python ETL • Oracle Star Schema • Dynamic Theme &amp; Collapsible Controls • 10-Post Audit</div>
+              <h1 class="masthead-title">SPORTS &amp; <span>ENTERTAINMENT</span> ENGAGEMENT</h1>
+              <div class="masthead-sub">Editorial Analytics • Python ETL • Oracle Star Schema • 10-Post Audit</div>
             </div>
-            <div class="formula-badge">ER (%) = (Likes + Comments + Shares) / NULLIF(Views, 0) × 100</div>
+            <div class="formula-stamp">ER = (Likes + Comments + Shares) / NULLIF(Views, 0) × 100</div>
           </div>
         </div>
         """,
@@ -718,7 +816,7 @@ def main() -> None:
     )
 
     if filtered.empty:
-        st.warning("No posts match the current filter selection. Adjust the top controls or sidebar slicers.")
+        st.warning("No posts match the current filters. Reset the top bar or sidebar slicers.")
         return
 
     metric_map = {
@@ -735,6 +833,13 @@ def main() -> None:
     median_er = float(filtered["engagement_rate_pct"].median())
     weighted_er = (total_eng / total_views * 100.0) if total_views > 0 else 0.0
     viral_cnt = int(filtered["is_viral_outlier"].sum())
+
+    sp_df = filtered[filtered["domain"] == "Sports"]
+    en_df = filtered[filtered["domain"] == "Entertainment"]
+    sports_er = float(sp_df["engagement_rate_pct"].mean()) if not sp_df.empty else 0.0
+    ent_er = float(en_df["engagement_rate_pct"].mean()) if not en_df.empty else 0.0
+    sports_views = int(sp_df["views"].sum()) if not sp_df.empty else 0
+    ent_views = int(en_df["views"].sum()) if not en_df.empty else 0
 
     pos_filtered = filtered[filtered["views"] > 0]
     best_day_row = (
@@ -763,87 +868,78 @@ def main() -> None:
     )
     top_ct_name = ct_rank.iloc[0]["content_type"]
     top_ct_val = float(ct_rank.iloc[0][metric_col])
-    top_ct_label = f"{top_ct_val / 1e6:.2f}M views" if metric_col == "total_views" else f"{top_ct_val:.2f}% ER"
+    top_ct_lbl = f"{top_ct_val / 1e6:.2f}M views" if metric_col == "total_views" else f"{top_ct_val:.2f}% ER"
 
-    ticker_items = [
-        f'<span class="ticker-item"><span class="t-tag t-tag-mint">TOP FORMAT</span> #1 {html.escape(top_ct_name)} • {top_ct_label}</span>',
-    ]
+    wire_items = [f'<span class="wire-item">★ #1 FORMAT: {html.escape(top_ct_name.upper())} ({top_ct_lbl})</span>']
     if best_day_row is not None:
-        ticker_items.append(
-            f'<span class="ticker-item"><span class="t-tag t-tag-cyan">BEST DAY</span> {html.escape(str(best_day_row["day_of_week_name"]))} • {float(best_day_row["engagement_rate_pct"]):.2f}% Mean ER</span>'
-        )
+        wire_items.append(f'<span class="wire-item">📅 PEAK DAY: {html.escape(str(best_day_row["day_of_week_name"]).upper())} ({float(best_day_row["engagement_rate_pct"]):.2f}% ER)</span>')
     if best_hr_row is not None:
-        ticker_items.append(
-            f'<span class="ticker-item"><span class="t-tag t-tag-cyan">PEAK HOUR</span> {int(best_hr_row["hour_of_day"]):02d}:00 UTC • {float(best_hr_row["engagement_rate_pct"]):.2f}% Mean ER</span>'
-        )
+        wire_items.append(f'<span class="wire-item">🕒 PEAK HOUR: {int(best_hr_row["hour_of_day"]):02d}:00 UTC ({float(best_hr_row["engagement_rate_pct"]):.2f}% ER)</span>')
     top_viral_3 = filtered.sort_values("views", ascending=False).head(3)
     for _, vr in top_viral_3.iterrows():
-        ticker_items.append(
-            f'<span class="ticker-item"><span class="t-tag">SPOTLIGHT</span> {html.escape(str(vr["post_id"]))}: {html.escape(str(vr["post_title"])[:36])} • {int(vr["views"]):,} views ({float(vr["engagement_rate_pct"]):.2f}% ER)</span>'
-        )
-    ticker_html = "".join(ticker_items * 2)
-    st.markdown(
-        f'<div class="ticker-wrap"><div class="ticker-track">{ticker_html}</div></div>',
-        unsafe_allow_html=True,
-    )
+        wire_items.append(f'<span class="wire-item">🔥 {html.escape(str(vr["post_id"]))}: {html.escape(str(vr["post_title"])[:32])} • {int(vr["views"]):,} VIEWS</span>')
+    st.markdown(f'<div class="wire-bar"><div class="wire-track">{"".join(wire_items * 2)}</div></div>', unsafe_allow_html=True)
 
-    render_animated_kpi_strip(total_posts, total_views, mean_er, median_er, weighted_er, viral_cnt, t)
+    render_bento_scoreboard(
+        total_posts, total_views, mean_er, median_er, weighted_er, viral_cnt,
+        sports_er, ent_er, sports_views, ent_views, t, is_dark,
+    )
 
     tab1, tab2, tab3, tab4 = st.tabs(
         [
-            "🏆 Overview & Formats",
-            "🕒 Prime-Time Heatmap",
-            "⚡ Viral & Drill-Down",
+            "⚡ Format Arena",
+            "🕒 Prime-Time Radar",
+            "🎟️ Viral Box-Office",
             "✅ 10-Post Audit & DQ",
         ]
     )
 
     with tab1:
-        col_left, col_right = st.columns([1.05, 1.0])
+        col_left, col_right = st.columns([1.0, 1.15])
         with col_left:
-            st.subheader(f"Top Content Types ({rank_metric_label})")
-            render_animated_format_leaderboard(ct_rank, metric_col, metric_suffix, t)
+            st.subheader(f"Editorial Format Ranking ({rank_metric_label})")
+            render_editorial_podium(ct_rank, metric_col, metric_suffix, t, is_dark)
 
         with col_right:
-            st.subheader("Sports vs Entertainment Subcategories")
-            sub_df = (
-                filtered.groupby(["domain", "subcategory"], as_index=False)
+            st.subheader("Efficiency vs. Reach Quadrant (Bubble Size = Posts)")
+            bubble_df = (
+                filtered.groupby(["domain", "content_type"], as_index=False)
                 .agg(
                     posts=("post_id", "count"),
                     mean_er_pct=("engagement_rate_pct", "mean"),
                     median_er_pct=("engagement_rate_pct", "median"),
                     total_views=("views", "sum"),
                 )
-                .sort_values(metric_col, ascending=False)
             )
-            chart_sub = (
-                alt.Chart(sub_df)
-                .mark_bar(cornerRadiusTopRight=6, cornerRadiusBottomRight=6)
+            bubble_df["views_m"] = bubble_df["total_views"] / 1_000_000.0
+            y_field = "median_er_pct" if metric_col == "median_er_pct" else "mean_er_pct"
+            bubble = (
+                alt.Chart(bubble_df)
+                .mark_circle(opacity=0.88, stroke=t["border"], strokeWidth=1.5)
                 .encode(
-                    x=alt.X(f"{metric_col}:Q", title=rank_metric_label),
-                    y=alt.Y("subcategory:N", sort="-x", title=None),
+                    x=alt.X("views_m:Q", title="Total Views (Millions)"),
+                    y=alt.Y(f"{y_field}:Q", title="Engagement Rate (%)", scale=alt.Scale(zero=False)),
+                    size=alt.Size("posts:Q", scale=alt.Scale(range=[180, 1200]), title="Post Volume"),
                     color=alt.Color(
                         "domain:N",
-                        scale=alt.Scale(domain=["Sports", "Entertainment"], range=[t["cyan"], t["gold"]]),
+                        scale=alt.Scale(domain=["Sports", "Entertainment"], range=[t["secondary"], t["accent"]]),
                         title="Domain",
                     ),
                     tooltip=[
-                        "domain",
-                        "subcategory",
-                        "posts",
+                        "domain", "content_type", "posts",
+                        alt.Tooltip("views_m:Q", format=".2f", title="Views (M)"),
                         alt.Tooltip("mean_er_pct:Q", format=".2f", title="Mean ER %"),
                         alt.Tooltip("median_er_pct:Q", format=".2f", title="Median ER %"),
-                        alt.Tooltip("total_views:Q", format=",", title="Total Views"),
                     ],
                 )
-                .properties(height=310, background="transparent")
+                .properties(height=330, background="transparent")
                 .configure_view(strokeOpacity=0)
                 .configure_axis(gridColor=t["grid"], labelColor=t["axis_label"], titleColor=t["axis_title"])
                 .configure_legend(labelColor=t["axis_label"], titleColor=t["axis_title"])
             )
-            st.altair_chart(chart_sub, use_container_width=True)
+            st.altair_chart(bubble, use_container_width=True)
 
-        st.subheader("2025 Monthly Engagement Pulse")
+        st.subheader("Monthly Engagement Trajectory (2025)")
         monthly_df = (
             filtered.groupby(["year", "month_num", "month_name"], as_index=False)
             .agg(
@@ -854,33 +950,29 @@ def main() -> None:
             )
             .sort_values(["year", "month_num"])
         )
-        pulse_area = (
+        line_chart = (
             alt.Chart(monthly_df)
-            .mark_area(
-                line={"color": t["cyan"], "strokeWidth": 3},
-                color=alt.Gradient(
-                    gradient="linear",
-                    stops=[
-                        alt.GradientStop(color=t["cyan"], offset=0),
-                        alt.GradientStop(color="rgba(0, 229, 255, 0.04)", offset=1),
-                    ],
-                    x1=1, x2=1, y1=1, y2=0,
-                ),
-                opacity=0.35,
-            )
+            .mark_line(point=alt.OverlayMarkDef(color=t["accent"], size=70), strokeWidth=3, color=t["secondary"])
             .encode(
                 x=alt.X("month_name:N", sort=monthly_df["month_name"].tolist(), title="Month (2025)"),
                 y=alt.Y(f"{metric_col}:Q", title=rank_metric_label, scale=alt.Scale(zero=False)),
                 tooltip=["month_name", "posts", alt.Tooltip("mean_er_pct:Q", format=".2f"), alt.Tooltip("median_er_pct:Q", format=".2f")],
             )
-            .properties(height=245, background="transparent")
+            .properties(height=230, background="transparent")
             .configure_view(strokeOpacity=0)
             .configure_axis(gridColor=t["grid"], labelColor=t["axis_label"], titleColor=t["axis_title"])
         )
-        st.altair_chart(pulse_area, use_container_width=True)
+        st.altair_chart(line_chart, use_container_width=True)
 
     with tab2:
-        st.subheader("Prime-Time Day × Hour Heatmap (Mean Engagement Rate %)")
+        st.subheader("24-Hour Broadcast Clock (UTC Engagement Intensity)")
+        hr_df = (
+            pos_filtered.groupby("hour_of_day", as_index=False)
+            .agg(mean_er_pct=("engagement_rate_pct", "mean"), posts=("post_id", "count"))
+        )
+        render_radial_24h_clock(hr_df, t, is_dark)
+
+        st.subheader("Day × Hour Scheduling Matrix (Mean ER %)")
         day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
         hm_df = (
             pos_filtered.groupby(["day_of_week_name", "hour_of_day"], as_index=False)
@@ -892,50 +984,26 @@ def main() -> None:
             .encode(
                 x=alt.X("hour_of_day:O", title="Hour of Day (UTC)"),
                 y=alt.Y("day_of_week_name:N", sort=day_order, title=None),
-                color=alt.Color("mean_er_pct:Q", scale=alt.Scale(scheme="turbo" if is_dark else "viridis"), title="Mean ER %"),
-                tooltip=[
-                    "day_of_week_name",
-                    "hour_of_day",
-                    "post_count",
-                    alt.Tooltip("mean_er_pct:Q", format=".2f", title="Mean ER %"),
-                ],
+                color=alt.Color("mean_er_pct:Q", scale=alt.Scale(scheme="inferno" if is_dark else "orangered"), title="Mean ER %"),
+                tooltip=["day_of_week_name", "hour_of_day", "post_count", alt.Tooltip("mean_er_pct:Q", format=".2f")],
             )
-            .properties(height=340, background="transparent")
+            .properties(height=320, background="transparent")
             .configure_view(strokeOpacity=0)
             .configure_axis(labelColor=t["axis_label"], titleColor=t["axis_title"])
             .configure_legend(labelColor=t["axis_label"], titleColor=t["axis_title"])
         )
         st.altair_chart(heatmap, use_container_width=True)
 
-        st.subheader("24-Hour Audience Engagement Curve (UTC)")
-        hr_df = (
-            pos_filtered.groupby("hour_of_day", as_index=False)
-            .agg(mean_er_pct=("engagement_rate_pct", "mean"), posts=("post_id", "count"))
-        )
-        hr_chart = (
-            alt.Chart(hr_df)
-            .mark_line(point=alt.OverlayMarkDef(color=t["gold"], size=65), strokeWidth=3, color=t["mint"])
-            .encode(
-                x=alt.X("hour_of_day:O", title="Hour of Day (UTC)"),
-                y=alt.Y("mean_er_pct:Q", title="Mean Engagement Rate (%)"),
-                tooltip=["hour_of_day", "posts", alt.Tooltip("mean_er_pct:Q", format=".2f")],
-            )
-            .properties(height=230, background="transparent")
-            .configure_view(strokeOpacity=0)
-            .configure_axis(gridColor=t["grid"], labelColor=t["axis_label"], titleColor=t["axis_title"])
-        )
-        st.altair_chart(hr_chart, use_container_width=True)
-
     with tab3:
-        st.subheader("Top 3 High-Reach Spotlight Posts (Filtered View)")
-        render_viral_spotlight_cards(top_viral_3, t)
+        st.subheader("Viral Box-Office Ticket Stubs (Top 3 Filtered Posts)")
+        render_ticket_spotlight(top_viral_3, t, is_dark)
 
-        st.subheader("Hierarchy Drill-Down: Subcategory → Content Type → Post")
-        c_d1, c_d2 = st.columns(2)
-        with c_d1:
+        st.subheader("Editorial Drill-Down: Subcategory → Content Type → Post")
+        d1, d2 = st.columns(2)
+        with d1:
             drill_sub = st.selectbox("Drill into Subcategory", ["All"] + sorted(filtered["subcategory"].unique()))
         drill_df = filtered if drill_sub == "All" else filtered[filtered["subcategory"] == drill_sub]
-        with c_d2:
+        with d2:
             drill_ct = st.selectbox("Drill into Content Type", ["All"] + sorted(drill_df["content_type"].unique()))
         if drill_ct != "All":
             drill_df = drill_df[drill_df["content_type"] == drill_ct]
@@ -975,11 +1043,8 @@ def main() -> None:
             use_container_width=True,
         )
 
-        st.subheader("Quarantined Rows Ledger (Deleted / Corrupted / Duplicates)")
-        st.dataframe(
-            q_df[["post_id", "post_status", "views", "likes", "dq_failure_reason"]],
-            use_container_width=True,
-        )
+        st.subheader("Quarantined Records Ledger")
+        st.dataframe(q_df[["post_id", "post_status", "views", "likes", "dq_failure_reason"]], use_container_width=True)
 
 
 if __name__ == "__main__":
