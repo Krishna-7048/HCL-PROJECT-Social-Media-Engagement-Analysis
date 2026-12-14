@@ -297,23 +297,23 @@ def render_bento_scoreboard(
           gap: 14px;
           padding: 4px 6px 8px 2px;
         }}
-        @media (max-width: 680px) {{ .bento {{ grid-template-columns: 1fr; }} }}
+        @media (max-width: 600px) {{ .bento {{ grid-template-columns: 1fr; }} }}
         .panel {{
           background: {t["card_bg"]};
           border: {bw} solid {t["border"]};
           box-shadow: {t["shadow"]};
           border-radius: 10px;
-          padding: 14px 16px;
+          padding: 13px 14px;
         }}
         .left-inner {{
           display: grid;
-          grid-template-columns: 138px 1fr;
-          gap: 14px;
+          grid-template-columns: 122px 1fr;
+          gap: 12px;
           align-items: center;
         }}
         .gauge-wrap {{
           position: relative;
-          width: 126px; height: 126px;
+          width: 118px; height: 118px;
           margin: 0 auto;
         }}
         .gauge-center {{
@@ -322,10 +322,10 @@ def render_bento_scoreboard(
         }}
         .gauge-val {{
           font-family: 'IBM Plex Mono', monospace;
-          font-size: 1.38rem; font-weight: 700; color: {t["accent"]};
+          font-size: 1.32rem; font-weight: 700; color: {t["accent"]};
         }}
         .gauge-lbl {{
-          font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.07em; color: {t["muted"]}; font-weight: 700;
+          font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.07em; color: {t["muted"]}; font-weight: 700;
         }}
         .mini-grid {{
           display: grid;
@@ -336,25 +336,25 @@ def render_bento_scoreboard(
           background: {t["card_alt"]};
           border: 1px solid {t["border"]};
           border-radius: 8px;
-          padding: 8px 10px;
+          padding: 8px 9px;
           transition: transform 0.2s ease;
         }}
         .mini-tile:hover {{ transform: translateY(-2px); }}
-        .m-lbl {{ font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: {t["muted"]}; font-weight: 700; }}
-        .m-val {{ font-family: 'IBM Plex Mono', monospace; font-size: 1.12rem; font-weight: 700; margin-top: 2px; }}
+        .m-lbl {{ font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; color: {t["muted"]}; font-weight: 700; white-space: nowrap; }}
+        .m-val {{ font-family: 'IBM Plex Mono', monospace; font-size: 0.98rem; font-weight: 700; margin-top: 2px; white-space: nowrap; }}
 
         /* Duel Panel */
         .duel-head {{
           display: flex; justify-content: space-between; align-items: center;
-          font-family: 'IBM Plex Mono', monospace; font-size: 0.70rem;
-          text-transform: uppercase; letter-spacing: 0.07em; color: {t["muted"]};
+          font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem;
+          text-transform: uppercase; letter-spacing: 0.06em; color: {t["muted"]};
           margin-bottom: 10px;
         }}
         .duel-names {{
-          display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;
+          display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px;
         }}
-        .d-side {{ font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 800; }}
-        .d-er {{ font-family: 'IBM Plex Mono', monospace; font-size: 1.18rem; font-weight: 700; }}
+        .d-side {{ font-family: 'Syne', sans-serif; font-size: 0.86rem; font-weight: 800; letter-spacing: -0.01em; }}
+        .d-er {{ font-family: 'IBM Plex Mono', monospace; font-size: 1.10rem; font-weight: 700; }}
         .duel-track {{
           display: flex; height: 18px; border-radius: 999px; overflow: hidden;
           border: 1px solid {t["border"]}; background: {t["track_bg"]}; margin-bottom: 10px;
@@ -458,7 +458,7 @@ def render_bento_scoreboard(
     </body>
     </html>
     """
-    components.html(html_block, height=175)
+    components.html(html_block, height=192)
 
 
 def render_editorial_podium(
