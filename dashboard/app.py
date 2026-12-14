@@ -297,15 +297,15 @@ def render_animated_kpi_strip(
         .kpi-grid {{
           display: grid;
           grid-template-columns: repeat(5, minmax(0, 1fr));
-          gap: 12px;
+          gap: 10px;
           padding: 4px 2px 8px;
         }}
-        @media (max-width: 900px) {{ .kpi-grid {{ grid-template-columns: repeat(2, 1fr); }} }}
+        @media (max-width: 620px) {{ .kpi-grid {{ grid-template-columns: repeat(2, 1fr); }} }}
         .kpi-card {{
           background: linear-gradient(160deg, rgba(17, 26, 48, 0.92), rgba(10, 15, 30, 0.96));
           border: 1px solid rgba(148, 163, 184, 0.18);
-          border-radius: 14px;
-          padding: 15px 16px;
+          border-radius: 12px;
+          padding: 12px 12px;
           position: relative;
           overflow: hidden;
           opacity: 0;
@@ -327,22 +327,28 @@ def render_animated_kpi_strip(
           to {{ opacity: 1; transform: translateY(0); }}
         }}
         .lbl {{
-          font-size: 0.74rem;
+          font-size: 0.68rem;
           text-transform: uppercase;
-          letter-spacing: 0.07em;
+          letter-spacing: 0.05em;
           color: #94A3B8;
           font-weight: 700;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }}
         .val {{
           font-family: 'JetBrains Mono', monospace;
-          font-size: 1.72rem;
+          font-size: 1.42rem;
           font-weight: 700;
-          margin: 6px 0 4px;
+          margin: 5px 0 3px;
           letter-spacing: -0.02em;
         }}
         .sub {{
-          font-size: 0.76rem;
+          font-size: 0.72rem;
           color: #CBD5E1;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }}
         .cyan {{ color: #00E5FF; }}
         .sky {{ color: #38BDF8; }}
@@ -401,7 +407,7 @@ def render_animated_kpi_strip(
     </body>
     </html>
     """
-    components.html(html_block, height=132)
+    components.html(html_block, height=125)
 
 
 def render_animated_format_leaderboard(ct_rank: pd.DataFrame) -> None:
@@ -420,7 +426,7 @@ def render_animated_format_leaderboard(ct_rank: pd.DataFrame) -> None:
             }
         )
     data_json = json.dumps(rows_payload)
-    height = max(260, 48 * len(rows_payload) + 34)
+    height = max(290, 52 * len(rows_payload) + 32)
     html_block = f"""
     <!DOCTYPE html>
     <html>
@@ -430,25 +436,35 @@ def render_animated_format_leaderboard(ct_rank: pd.DataFrame) -> None:
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
         body {{ background: transparent; font-family: 'Outfit', system-ui, sans-serif; color: #F1F5F9; }}
         .board {{
-          background: rgba(14, 22, 40, 0.82);
-          border: 1px solid rgba(148, 163, 184, 0.16);
+          background: rgba(14, 22, 40, 0.85);
+          border: 1px solid rgba(148, 163, 184, 0.18);
           border-radius: 14px;
-          padding: 14px 16px;
+          padding: 12px 16px;
         }}
         .row {{
-          display: grid;
-          grid-template-columns: 36px 160px 1fr 125px;
-          align-items: center;
-          gap: 10px;
-          padding: 8px 4px;
-          border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+          padding: 8px 0;
+          border-bottom: 1px solid rgba(148, 163, 184, 0.09);
         }}
         .row:last-child {{ border-bottom: none; }}
+        .row-top {{
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 6px;
+          gap: 8px;
+        }}
+        .row-left {{
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          min-width: 0;
+        }}
         .badge {{
           font-family: 'JetBrains Mono', monospace;
-          font-size: 0.74rem;
+          font-size: 0.72rem;
           font-weight: 700;
-          width: 28px; height: 24px;
+          width: 28px; height: 22px;
+          flex-shrink: 0;
           display: grid; place-items: center;
           border-radius: 6px;
           background: rgba(148, 163, 184, 0.14);
@@ -458,7 +474,7 @@ def render_animated_format_leaderboard(ct_rank: pd.DataFrame) -> None:
         .r2 {{ background: rgba(0, 229, 255, 0.18); color: #00E5FF; border: 1px solid rgba(0, 229, 255, 0.4); }}
         .r3 {{ background: rgba(16, 229, 157, 0.18); color: #10E59D; border: 1px solid rgba(16, 229, 157, 0.4); }}
         .name {{ font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-        .track {{ background: #070B14; height: 14px; border-radius: 999px; overflow: hidden; border: 1px solid rgba(148,163,184,0.12); }}
+        .track {{ background: #070B14; height: 10px; width: 100%; border-radius: 999px; overflow: hidden; border: 1px solid rgba(148,163,184,0.14); }}
         .fill {{
           height: 100%;
           width: 0%;
@@ -469,7 +485,7 @@ def render_animated_format_leaderboard(ct_rank: pd.DataFrame) -> None:
         .stat {{
           font-family: 'JetBrains Mono', monospace;
           font-size: 0.78rem;
-          text-align: right;
+          flex-shrink: 0;
           color: #E2E8F0;
         }}
       </style>
@@ -481,10 +497,14 @@ def render_animated_format_leaderboard(ct_rank: pd.DataFrame) -> None:
         const board = document.getElementById('board');
         board.innerHTML = rows.map(r => `
           <div class="row">
-            <div class="badge ${{r.rank <= 3 ? 'r'+r.rank : ''}}">0${{r.rank}}</div>
-            <div class="name">${{r.name}}</div>
+            <div class="row-top">
+              <div class="row-left">
+                <div class="badge ${{r.rank <= 3 ? 'r'+r.rank : ''}}">0${{r.rank}}</div>
+                <div class="name">${{r.name}}</div>
+              </div>
+              <div class="stat">${{r.mean_er.toFixed(2)}}% <span style="color:#94A3B8">(${{r.posts}} posts)</span></div>
+            </div>
             <div class="track"><div class="fill" data-w="${{r.pct_w}}"></div></div>
-            <div class="stat">${{r.mean_er.toFixed(2)}}% <span style="color:#94A3B8">(${{r.posts}})</span></div>
           </div>
         `).join('');
         requestAnimationFrame(() => {{
@@ -624,10 +644,10 @@ def main() -> None:
 
     tab1, tab2, tab3, tab4 = st.tabs(
         [
-            "🏆 Broadcast Overview & Formats",
-            "🕒 Prime-Time Heatmap & Velocity",
-            "⚡ Viral Spotlight & Drill-Down",
-            "✅ 10-Post Audit & Data Quality",
+            "🏆 Overview & Formats",
+            "🕒 Prime-Time Heatmap",
+            "⚡ Viral & Drill-Down",
+            "✅ 10-Post Audit & DQ",
         ]
     )
 
@@ -755,24 +775,19 @@ def main() -> None:
 
     with tab3:
         st.subheader("Top 3 High-Reach Spotlight Posts (Filtered View)")
-        cards_html = ['<div class="viral-grid">']
+        cards_parts = ['<div class="viral-grid">']
         for idx, (_, vr) in enumerate(top_viral_3.iterrows(), start=1):
-            cards_html.append(
-                f"""
-                <div class="viral-card">
-                  <div class="viral-rank">🏆 Spotlight #{idx} • {html.escape(str(vr['outlier_reason']))}</div>
-                  <div class="viral-title">{html.escape(str(vr['post_title']))}</div>
-                  <div class="viral-meta">{html.escape(str(vr['post_id']))} • {html.escape(str(vr['domain']))} / {html.escape(str(vr['content_type']))}</div>
-                  <div class="viral-stats">
-                    <span>👁 {int(vr['views']):,}</span>
-                    <span>❤️ {int(vr['likes']):,}</span>
-                    <span style="color:#10E59D;font-weight:700;">ER {float(vr['engagement_rate_pct']):.2f}%</span>
-                  </div>
-                </div>
-                """
+            cards_parts.append(
+                f'<div class="viral-card">'
+                f'<div class="viral-rank">🏆 Spotlight #{idx} • {html.escape(str(vr["outlier_reason"]))}</div>'
+                f'<div class="viral-title">{html.escape(str(vr["post_title"]))}</div>'
+                f'<div class="viral-meta">{html.escape(str(vr["post_id"]))} • {html.escape(str(vr["domain"]))} / {html.escape(str(vr["content_type"]))}</div>'
+                f'<div class="viral-stats"><span>👁 {int(vr["views"]):,}</span><span>❤️ {int(vr["likes"]):,}</span>'
+                f'<span style="color:#10E59D;font-weight:700;">ER {float(vr["engagement_rate_pct"]):.2f}%</span></div>'
+                f'</div>'
             )
-        cards_html.append("</div>")
-        st.markdown("".join(cards_html), unsafe_allow_html=True)
+        cards_parts.append("</div>")
+        st.markdown("".join(cards_parts), unsafe_allow_html=True)
 
         st.subheader("Hierarchy Drill-Down: Subcategory → Content Type → Post")
         c_d1, c_d2 = st.columns(2)
