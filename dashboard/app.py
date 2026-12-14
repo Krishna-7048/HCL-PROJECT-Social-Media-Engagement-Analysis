@@ -614,7 +614,7 @@ def render_viral_spotlight_cards(top_viral_3: pd.DataFrame, t: dict[str, str]) -
     </body>
     </html>
     """
-    components.html(html_block, height=205)
+    components.html(html_block, height=245)
 
 
 def main() -> None:
